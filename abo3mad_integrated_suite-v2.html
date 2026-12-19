@@ -1,0 +1,2619 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>abo3mad | Integrated Operations, Pricing, Routing, Merger, Address, Coordinates &amp; Driver Suite</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --input-bg: #f8fafc;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --success: #16a34a;
+    --success-hover: #15803d;
+    --danger: #dc2626;
+    --row-green: #d9ead3;
+    --row-blue: #cfe2f3;
+    --row-red: #f4cccc;
+    --row-yellow: #fff2cc;
+    --row-text: #111827;
+    --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --card: #151e32;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #2a3752;
+    --input-bg: #0f172a;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --success: #10b981;
+    --success-hover: #059669;
+    --danger: #ef4444;
+    --row-green: #14532d;
+    --row-blue: #1e3a8a;
+    --row-red: #7f1d1d;
+    --row-yellow: #713f12;
+    --row-text: #f8fafc;
+    --shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.5);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    padding: 20px 15px;
+    min-height: 100vh;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  /* Login Overlay */
+  #loginScreen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .login-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+  }
+
+  .login-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .login-title {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .login-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .dev-credit {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--success);
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+
+  .login-field {
+    margin-bottom: 14px;
+  }
+
+  .login-field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .login-field input {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+  }
+
+  .login-field input:focus {
+    border-color: var(--primary);
+  }
+
+  .login-error {
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 20px;
+    margin-bottom: 10px;
+  }
+
+  .app-shell {
+    max-width: 1480px;
+    margin: 0 auto;
+    display: none;
+  }
+
+  .top-header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 24px;
+    box-shadow: var(--shadow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand-title h1 {
+    font-size: 21px;
+    font-weight: 800;
+  }
+
+  .brand-badge {
+    background: rgba(59, 130, 246, 0.14);
+    color: var(--primary);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .user-pill {
+    background: rgba(16, 185, 129, 0.14);
+    color: var(--success);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .theme-toggle-btn {
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 9px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .theme-toggle-btn:hover {
+    border-color: var(--primary);
+  }
+
+  .tabs-nav {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 1320px) {
+    .tabs-nav {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  @media (max-width: 900px) {
+    .tabs-nav {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 680px) {
+    .tabs-nav {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .tabs-nav {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .tab-btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: var(--shadow);
+    transition: all 0.2s ease;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--primary);
+  }
+
+  .tab-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+    border-color: var(--primary);
+  }
+
+  .tool-panel {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .tool-panel.active {
+    display: block;
+  }
+
+  .panel-head {
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .panel-head h2 {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 5px;
+  }
+
+  .panel-head p {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .btn {
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--input-bg);
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: 0.15s;
+  }
+
+  .btn:hover:not(:disabled) {
+    opacity: 0.92;
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .btn-success {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+  }
+
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+  }
+
+  .grid-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    align-items: end;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: var(--muted);
+  }
+
+  .field input[type="file"],
+  .field input[type="text"],
+  .field input[type="password"],
+  .field input[type="date"],
+  .field select {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 13.5px;
+    outline: none;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  textarea:focus {
+    border-color: var(--primary);
+  }
+
+  .actions-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+  }
+
+  .stat-card {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .stat-card:hover,
+  .stat-card.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  }
+
+  .stat-card .num {
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .stat-card .lbl {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 58vh;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-top: 14px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    background: var(--card);
+    border-bottom: 2px solid var(--border);
+    padding: 10px;
+    font-weight: 700;
+    z-index: 2;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tr.st-green { background: var(--row-green); color: var(--row-text); }
+  tr.st-blue { background: var(--row-blue); color: var(--row-text); }
+  tr.st-red { background: var(--row-red); color: var(--row-text); }
+  tr.st-yellow { background: var(--row-yellow); color: var(--row-text); }
+
+  .row-badge {
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 12px;
+    display: inline-block;
+    background: rgba(0, 0, 0, 0.08);
+  }
+
+  [data-theme="dark"] .row-badge {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .alert-box {
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    font-size: 13.5px;
+    display: none;
+    background: rgba(37, 99, 235, 0.12);
+    border: 1px solid var(--primary);
+  }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 120;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-card {
+    background: var(--card);
+    color: var(--text);
+    border-radius: 16px;
+    max-width: 820px;
+    width: 100%;
+    max-height: 85vh;
+    overflow: auto;
+    padding: 22px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .modal-section {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .modal-section h4 {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+
+  .rules-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 12.5px;
+    color: var(--muted);
+    background: var(--input-bg);
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .rule-tag {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .two-col-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 700px) {
+    .two-col-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .box-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  textarea.code-area {
+    width: 100%;
+    padding: 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 14px;
+    font-family: Consolas, 'Courier New', monospace;
+    resize: vertical;
+    line-height: 1.55;
+    direction: ltr;
+    text-align: left;
+    outline: none;
+  }
+
+  textarea.output-area {
+    background: var(--card);
+    color: var(--success);
+    font-weight: 700;
+  }
+
+  .progress-wrap {
+    width: 100%;
+    height: 8px;
+    background: var(--input-bg);
+    border-radius: 10px;
+    margin-top: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    display: none;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #3b82f6, #10b981);
+    transition: width 0.3s ease;
+  }
+
+  .dist-summary {
+    display: none;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 768px) {
+    .dist-summary {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .dist-stat {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+
+  .dist-stat span {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .dist-stat strong {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--primary);
+  }
+
+  .map-link {
+    display: inline-block;
+    padding: 4px 10px;
+    background: var(--input-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .merger-box {
+    max-width: 680px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .drop-zone {
+    border: 2px dashed var(--success);
+    border-radius: 14px;
+    padding: 28px 20px;
+    background: var(--input-bg);
+    cursor: pointer;
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .drop-zone:hover {
+    border-color: var(--primary);
+  }
+
+  .merger-files {
+    text-align: left;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    max-height: 170px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+    display: none;
+    font-size: 13px;
+  }
+
+  .merger-files ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+  }
+
+  /* Address Cleaner options */
+  .cleaner-options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+
+  .cleaner-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  .cleaner-checks label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .app-footer {
+    text-align: center;
+    margin-top: 22px;
+    padding-top: 14px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-top">
+      <span class="brand-badge">abo3mad</span>
+      <button type="button" class="theme-toggle-btn" onclick="toggleGlobalTheme()">☀️ Light Mode</button>
+    </div>
+    <h2 class="login-title">Workspace Sign In</h2>
+    <p class="login-sub">Enter your username and password to continue.</p>
+    <div class="dev-credit">⚡ Developed by abo3mad</div>
+
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="login-field">
+        <label for="loginUser">Username</label>
+        <input type="text" id="loginUser" autocomplete="username" required>
+      </div>
+      <div class="login-field">
+        <label for="loginPass">Password</label>
+        <input type="password" id="loginPass" autocomplete="current-password" required>
+      </div>
+      <div class="login-error" id="loginError"></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+    </form>
+  </div>
+</div>
+
+<!-- Main App -->
+<div class="app-shell" id="appShell">
+  <header class="top-header">
+    <div class="brand-title">
+      <h1>⚡ Integrated Operations Suite</h1>
+      <span class="brand-badge">Developed by abo3mad</span>
+      <span class="user-pill" id="activeUserBadge">👤 abo3mad</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn" onclick="openAccountModal()">👤 Users &amp; Password</button>
+      <button type="button" class="theme-toggle-btn" id="globalThemeBtn" onclick="toggleGlobalTheme()">☀️ Light Mode</button>
+      <button type="button" class="btn btn-danger" onclick="logoutUser()">Logout</button>
+    </div>
+  </header>
+
+  <nav class="tabs-nav">
+    <button type="button" class="tab-btn active" data-tab="audit" onclick="switchTab('audit', this)">🕒 Shift Audit V8</button>
+    <button type="button" class="tab-btn" data-tab="pricing" onclick="switchTab('pricing', this)">💶 Pricing Calculator</button>
+    <button type="button" class="tab-btn" data-tab="distances" onclick="switchTab('distances', this)">🧭 Distance &amp; Time</button>
+    <button type="button" class="tab-btn" data-tab="merger" onclick="switchTab('merger', this)">📑 PDF &amp; Excel Merger</button>
+    <button type="button" class="tab-btn" data-tab="cleaner" onclick="switchTab('cleaner', this)">🇩🇪 Address Cleaner</button>
+    <button type="button" class="tab-btn" data-tab="coords" onclick="switchTab('coords', this)">📍 Coords 6DP</button>
+    <button type="button" class="tab-btn" data-tab="renamer" onclick="switchTab('renamer', this)">🗂️ Driver Renamer</button>
+  </nav>
+
+  <!-- 1. AUDIT PANEL -->
+  <section id="panel-audit" class="tool-panel active">
+    <div class="panel-head">
+      <div>
+        <h2>Driver Shift Audit V8</h2>
+        <p>Checks timestamps (A: Request, C: Start, D: End) against driver shift schedules, displays all columns, and exports colored Excel results.</p>
+      </div>
+    </div>
+
+    <div id="auditAlert" class="alert-box"></div>
+
+    <div class="grid-controls">
+      <div class="field">
+        <label>1. Main Trips Workbook (.xlsx / .xls / .xlsm / .csv)</label>
+        <input type="file" id="tripsFile" accept=".xlsx,.xls,.xlsm,.csv">
+      </div>
+      <div class="field">
+        <label>2. Driver Schedules Workbook (.xlsx / .xls / .xlsm)</label>
+        <input type="file" id="scheduleFile" accept=".xlsx,.xls,.xlsm">
+      </div>
+      <div class="field">
+        <label>Audit Time Check Mode</label>
+        <select id="checkMode">
+          <option value="ACD">Check All Times (A + C + D inside shift)</option>
+          <option value="AC">Check Request &amp; Start (A + C inside shift)</option>
+          <option value="A_ONLY">Check Request Time Only (Col A)</option>
+          <option value="C_ONLY">Check Trip Start Only (Col C)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Grace Period (± Minutes)</label>
+        <input type="text" id="graceMinutes" value="0" placeholder="0">
+      </div>
+    </div>
+
+    <div class="actions-bar">
+      <button type="button" class="btn btn-primary" onclick="runAudit()">▶ Run Audit</button>
+      <button type="button" class="btn btn-success" onclick="exportAuditExcel()">📥 Export Full Results (.xlsx)</button>
+      <button type="button" class="btn" onclick="openPreviewModal()">👁️ Inspect Driver Sheet</button>
+      <button type="button" class="btn" onclick="loadAuditDemo()">🧪 Load Demo Data</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card active" onclick="setAuditStatusFilter('ALL', this)">
+        <div class="num" id="cntAll">0</div>
+        <div class="lbl">All Trips</div>
+      </div>
+      <div class="stat-card" onclick="setAuditStatusFilter('FIRST_1', this)">
+        <div class="num" id="cntFirst1" style="color:#16a34a">0</div>
+        <div class="lbl">First Trip Shift 1 (Green)</div>
+      </div>
+      <div class="stat-card" onclick="setAuditStatusFilter('FIRST_2', this)">
+        <div class="num" id="cntFirst2" style="color:#2563eb">0</div>
+        <div class="lbl">First Trip Shift 2 (Blue)</div>
+      </div>
+      <div class="stat-card" onclick="setAuditStatusFilter('INSIDE', this)">
+        <div class="num" id="cntInside">0</div>
+        <div class="lbl">Inside Shift</div>
+      </div>
+      <div class="stat-card" onclick="setAuditStatusFilter('OUTSIDE', this)">
+        <div class="num" id="cntOutside" style="color:#dc2626">0</div>
+        <div class="lbl">Outside Shift (Red)</div>
+      </div>
+      <div class="stat-card" onclick="setAuditStatusFilter('WARN', this)">
+        <div class="num" id="cntWarn" style="color:#d97706">0</div>
+        <div class="lbl">Alerts / Missing (Yellow)</div>
+      </div>
+    </div>
+
+    <div class="grid-controls">
+      <div class="field">
+        <label>Filter by Driver</label>
+        <select id="filterDriver" onchange="applyAuditFilters()"><option value="ALL">All Drivers</option></select>
+      </div>
+      <div class="field">
+        <label>Filter by Status</label>
+        <select id="filterStatus" onchange="applyAuditFilters()">
+          <option value="ALL">All Statuses</option>
+          <option value="FIRST_1">First Trip - Shift 1 (Green)</option>
+          <option value="FIRST_2">First Trip - Shift 2 (Blue)</option>
+          <option value="INSIDE">Inside Shift</option>
+          <option value="OUTSIDE">Outside Shift (Red)</option>
+          <option value="WARN">Warnings / Missing Sheet (Yellow)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Filter by Date</label>
+        <input type="date" id="filterDate" onchange="applyAuditFilters()">
+      </div>
+      <div class="field">
+        <label>Quick Search (Any Column)</label>
+        <input type="text" id="filterSearch" oninput="applyAuditFilters()" placeholder="Search driver, address, price, time...">
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="auditResultTable">
+        <thead id="auditTableHead"></thead>
+        <tbody id="auditTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2. PRICING PANEL -->
+  <section id="panel-pricing" class="tool-panel">
+    <div class="panel-head">
+      <div>
+        <h2>Quick Distance Pricing Calculator (Excel)</h2>
+        <p>Paste a column of distances from Excel and calculate pricing instantly across all rules.</p>
+      </div>
+    </div>
+
+    <div class="rules-bar">
+      <span>Applied Rules:</span>
+      <span class="rule-tag">&lt; 1 : B + 6</span>
+      <span class="rule-tag">1 to 10 : B + 5</span>
+      <span class="rule-tag">10.01 to 20 : B × 1.4</span>
+      <span class="rule-tag">&gt; 20 : B × 1.3</span>
+    </div>
+
+    <div class="two-col-grid">
+      <div>
+        <div class="box-head">
+          <span>1. Paste Distance Column Here (B):</span>
+          <span style="color:var(--muted);font-size:12px" id="priceInputCount">0 rows</span>
+        </div>
+        <textarea id="priceInputArea" class="code-area" rows="13" placeholder="Copy column from Excel and paste here (Ctrl+V)..." oninput="processPriceLines()"></textarea>
+      </div>
+
+      <div>
+        <div class="box-head">
+          <span>2. Calculated Results Ready to Copy:</span>
+          <span style="color:var(--muted);font-size:12px" id="priceValidCount">0 calculated</span>
+        </div>
+        <textarea id="priceOutputArea" class="code-area output-area" rows="13" readonly placeholder="Results will appear here instantly..."></textarea>
+      </div>
+    </div>
+
+    <div class="actions-bar" style="justify-content:space-between;align-items:center;">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <button type="button" class="btn btn-success" id="priceCopyBtn" onclick="copyPriceResults()">Copy Results for Excel 📋</button>
+        <button type="button" class="btn btn-primary" onclick="downloadPriceCSV()">Download CSV 📥</button>
+        <button type="button" class="btn btn-danger" onclick="clearPriceAll()">Clear All 🗑️</button>
+      </div>
+      <div style="font-size:13.5px;font-weight:700;color:var(--muted)" id="priceSumDisplay">Total Sum: 0</div>
+    </div>
+  </section>
+
+  <!-- 3. DISTANCES PANEL -->
+  <section id="panel-distances" class="tool-panel">
+    <div class="panel-head">
+      <div>
+        <h2>Smart Distance &amp; Duration Calculator</h2>
+        <p>Calculate driving distances, standard durations, and traffic-adjusted times from one or multiple origins to destinations.</p>
+      </div>
+    </div>
+
+    <div class="two-col-grid" style="margin-bottom:14px;">
+      <div class="field">
+        <label for="distOrigin">📍 Origin Addresses (One per line - Column A):</label>
+        <textarea id="distOrigin" class="code-area" rows="5" placeholder="Enter one or more origin addresses (one per line)...">Welkerhude 35, 45356 Essen, Deutschland</textarea>
+      </div>
+      <div class="field">
+        <label for="distDestinations">🏁 Destination Addresses (One per line - Column B):</label>
+        <textarea id="distDestinations" class="code-area" rows="5">Am Hauptbahnhof 5, 45127 Essen, Deutschland
+Kreuzstraße 6, 44575 Castrop-Rauxel, Deutschland
+Lise-Meitner-Straße 28, 45144 Essen, Deutschland
+Tannenstraße 21, 45772 Marl, Deutschland
+Schnabelstraße 8, 45134 Essen, Deutschland</textarea>
+      </div>
+    </div>
+
+    <div class="grid-controls" style="margin-bottom:14px;">
+      <div class="field">
+        <label for="distPairMode">🔀 Multi-Origin Pairing Mode:</label>
+        <select id="distPairMode">
+          <option value="LINE_BY_LINE" selected>Line-by-Line (Origin #i → Destination #i, fallback to last origin)</option>
+          <option value="ALL_PAIRS">Every Origin → Every Destination (All combinations)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="distTraffic">🚦 Traffic Buffer:</label>
+        <select id="distTraffic">
+          <option value="1">No Traffic (Standard 0%)</option>
+          <option value="1.10">Light Traffic (+10%)</option>
+          <option value="1.15" selected>Moderate Traffic (+15%)</option>
+          <option value="1.25">Heavy / Peak Traffic (+25%)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions-bar">
+      <button type="button" class="btn btn-primary" id="distCalcBtn" onclick="calculateDistances()">🚀 Calculate Routes</button>
+      <button type="button" class="btn btn-success" id="distExportBtn" disabled onclick="exportDistancesCSV()">📊 Export to Excel (CSV)</button>
+    </div>
+
+    <div class="progress-wrap" id="distProgressWrap">
+      <div class="progress-fill" id="distProgressBar"></div>
+    </div>
+    <p id="distStatus" style="margin-top:10px;font-size:13.5px;font-weight:700;text-align:center;min-height:20px;"></p>
+
+    <div class="dist-summary" id="distSummaryCards">
+      <div class="dist-stat">
+        <span>Calculated Stops</span>
+        <strong id="distTotalCount">0 / 0</strong>
+      </div>
+      <div class="dist-stat">
+        <span>Total Distance</span>
+        <strong id="distTotalKm">0 km</strong>
+      </div>
+      <div class="dist-stat">
+        <span>Standard Duration</span>
+        <strong id="distTotalMin">0 min</strong>
+      </div>
+      <div class="dist-stat">
+        <span>With Traffic</span>
+        <strong id="distTotalTrafficMin" style="color:#d97706">0 min</strong>
+      </div>
+    </div>
+
+    <div class="table-wrap" id="distTableWrap" style="display:none;">
+      <table id="distResultsTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Origin</th>
+            <th>Destination</th>
+            <th>Distance</th>
+            <th>Standard Time</th>
+            <th>With Traffic</th>
+            <th>Map</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. MERGER PANEL -->
+  <section id="panel-merger" class="tool-panel">
+    <div class="panel-head">
+      <div>
+        <h2>Merge PDF &amp; Excel Files into One Workbook</h2>
+        <p>Select PDF or Excel files to extract tables and merge each file into its own worksheet inside a single XLSX file.</p>
+      </div>
+    </div>
+
+    <div class="merger-box">
+      <label for="mergerFilesInput" class="drop-zone" id="mergerDropZone">
+        <div style="font-size:16px;font-weight:800;margin-bottom:6px;">📁 Click to select files or drag and drop here</div>
+        <div style="font-size:12.5px;color:var(--muted);">(Supports PDF, XLSX, XLS, CSV)</div>
+      </label>
+      <input type="file" id="mergerFilesInput" multiple accept=".pdf,.xlsx,.xls,.csv" style="display:none;">
+
+      <div class="merger-files" id="mergerFileListBox">
+        <strong>Selected Files (<span id="mergerFileCount">0</span>):</strong>
+        <ul id="mergerFileList"></ul>
+      </div>
+
+      <button type="button" class="btn btn-success" style="width:100%;padding:13px;" id="mergerBtn" disabled onclick="mergeAllFiles()">Merge &amp; Download Workbook</button>
+      <div id="mergerStatus" style="margin-top:14px;font-size:14px;font-weight:700;min-height:22px;"></div>
+    </div>
+  </section>
+
+  <!-- 5. GERMAN ADDRESS CLEANER PANEL -->
+  <section id="panel-cleaner" class="tool-panel" dir="rtl">
+    <div class="panel-head">
+      <div>
+        <h2>منظف وتوحيد العناوين الألمانية — German Address Cleaner</h2>
+        <p>حذف لواحق الأحياء والاتجاهات والمناطق الفرعية، وتوحيد أسماء المدن، وضمان أن ينتهي كل سطر عنوان بـ <span dir="ltr">, Deutschland</span> دائماً.</p>
+      </div>
+      <div class="actions-bar" style="margin-top:0;">
+        <button type="button" class="btn" onclick="loadCleanerSample()">📥 تحميل بيانات تجريبية</button>
+        <button type="button" class="btn btn-danger" onclick="clearCleanerAll()">🗑️ مسح الكل</button>
+      </div>
+    </div>
+
+    <div id="cleanerAlert" class="alert-box"></div>
+
+    <div class="stats-grid">
+      <div class="stat-card" style="cursor:default;">
+        <div class="num" id="cleanerTotalLines">0</div>
+        <div class="lbl">إجمالي الأسطر</div>
+      </div>
+      <div class="stat-card" style="cursor:default;">
+        <div class="num" id="cleanerModifiedLines" style="color:var(--primary)">0</div>
+        <div class="lbl">الأسطر المعدّلة</div>
+      </div>
+      <div class="stat-card" style="cursor:default;">
+        <div class="num" id="cleanerDuplicatesRemoved" style="color:var(--success)">0</div>
+        <div class="lbl">المكررات المحذوفة</div>
+      </div>
+    </div>
+
+    <div class="cleaner-options">
+      <div class="cleaner-checks">
+        <label>
+          <input type="checkbox" id="cleanerRemoveDuplicates" onchange="runAddressCleaning()">
+          <span>إزالة الأسطر المكررة</span>
+        </label>
+        <label>
+          <input type="checkbox" id="cleanerKeepEmptyLines" checked onchange="runAddressCleaning()">
+          <span>الإبقاء على الأسطر الفارغة</span>
+        </label>
+        <label>
+          <input type="checkbox" id="cleanerNormalizeCountries" checked onchange="runAddressCleaning()">
+          <span>توحيد أسماء المدن وإنهاء كل عنوان بـ <span dir="ltr">, Deutschland</span></span>
+        </label>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="runAddressCleaning(true)">✓ تنظيف القائمة الآن</button>
+    </div>
+
+    <div class="two-col-grid">
+      <div>
+        <div class="box-head">
+          <span>العناوين الأصلية (الإدخال)</span>
+          <span style="color:var(--muted);font-size:12px">عنوان واحد في كل سطر</span>
+        </div>
+        <textarea id="cleanerInput" class="code-area" rows="16" placeholder="Paste German addresses here, one per line..." oninput="runAddressCleaning()"></textarea>
+      </div>
+
+      <div>
+        <div class="box-head">
+          <span>العناوين المنظفة (الإخراج)</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-success btn-sm" id="cleanerCopyBtn" onclick="copyCleanerOutput()">📋 نسخ النتيجة</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="downloadCleanerTxt()">📥 تنزيل .txt</button>
+          </div>
+        </div>
+        <textarea id="cleanerOutput" class="code-area output-area" rows="16" readonly placeholder="Cleaned addresses will appear here automatically..."></textarea>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 6. COORDINATES 6DP TRUNCATOR PANEL -->
+  <section id="panel-coords" class="tool-panel" dir="rtl">
+    <div class="panel-head">
+      <div>
+        <h2>أداة اقتطاع إحداثيات خط العرض والطول إلى 6 أرقام عشرية</h2>
+        <p>تقتطع خط العرض وخط الطول إلى <span class="font-mono" dir="ltr">6</span> خانات عشرية دون تقريب رياضي، مثل: <span class="font-mono" style="color:var(--success)" dir="ltr">51.428170 7.043276</span>.</p>
+      </div>
+      <div class="actions-bar" style="margin-top:0;">
+        <button type="button" class="btn" onclick="resetCoordsDefault()">🔄 استعادة الـ 37 إحداثياً</button>
+        <button type="button" class="btn btn-danger" onclick="clearCoordsInput()">🗑️ تفريغ</button>
+      </div>
+    </div>
+
+    <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="stat-card" style="cursor:default;">
+        <div class="num" id="coordStatProcessed" style="color:var(--success)">0</div>
+        <div class="lbl">إجمالي الأزواج المعالجة (6DP)</div>
+      </div>
+      <div class="stat-card" style="cursor:default;">
+        <div class="num" id="coordStatInvalid" style="color:#d97706">0</div>
+        <div class="lbl">الأسطر غير الصالحة / المتخطاة</div>
+      </div>
+      <div class="stat-card" style="cursor:default;">
+        <div class="num" style="color:var(--primary);font-size:16px;" dir="ltr">lat(6) lng(6)</div>
+        <div class="lbl">بدون تقريب — مفصول بمسافة</div>
+      </div>
+    </div>
+
+    <div class="two-col-grid">
+      <div>
+        <div class="box-head">
+          <span>الإحداثيات الأصلية (الإدخال)</span>
+          <span style="color:var(--muted);font-size:12px">زوج واحد في كل سطر</span>
+        </div>
+        <textarea id="coordInput" class="code-area" rows="16" spellcheck="false" placeholder="51.42817034194716 7.043276586847773" oninput="processCoordinates()"></textarea>
+      </div>
+
+      <div>
+        <div class="box-head">
+          <span>النتيجة المقتطعة (6 خانات عشرية)</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-success btn-sm" id="coordCopyBtn" onclick="copyCoordsOutput()">📋 نسخ النتيجة</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="downloadCoordsTxt()">📥 تنزيل .txt</button>
+          </div>
+        </div>
+        <textarea id="coordOutput" class="code-area output-area" rows="16" readonly spellcheck="false" placeholder="Truncated coordinates will appear here..."></textarea>
+      </div>
+    </div>
+
+    <div id="coordInvalidSection" class="alert-box" style="margin-top:14px;border-color:#d97706;background:rgba(217,119,6,0.12);">
+      <div style="font-weight:800;margin-bottom:6px;">تنبيه: تم تخطي أسطر غير صالحة أو لا تحتوي على زوج إحداثيات رقمي صحيح:</div>
+      <ul id="coordInvalidList" dir="ltr" style="padding-left:18px;font-family:Consolas,monospace;font-size:12.5px;max-height:140px;overflow-y:auto;"></ul>
+    </div>
+  </section>
+
+  <!-- 7. DRIVER FILES RENAMER PANEL -->
+  <section id="panel-renamer" class="tool-panel" dir="rtl">
+    <div class="panel-head">
+      <div>
+        <h2>أداة تجهيز وإعادة تسمية ملفات السائقين</h2>
+        <p>تحذف البادئة تلقائياً، تعكس الاسم ليبدأ بالاسم الأول ثم اللقب، وتجهز قائمة الأسماء للنسخ المباشر إلى Google Sheets مع تصدير أرشيف <span dir="ltr">.zip</span>.</p>
+      </div>
+      <div class="actions-bar" style="margin-top:0;">
+        <button type="button" class="btn" onclick="loadRenamerDemo()">✨ تجربة بمثال جاهز</button>
+      </div>
+    </div>
+
+    <div class="two-col-grid" style="margin-bottom:16px;">
+      <div style="display:flex;flex-direction:column;justify-content:space-between;">
+        <label for="renamerFileInput" class="drop-zone" id="renamerDropZone" style="margin-bottom:0;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
+          <div style="font-size:16px;font-weight:800;">📤 اسحب ملف <span dir="ltr">.zip</span> أو ملفات <span dir="ltr">.pdf</span> هنا</div>
+          <div style="font-size:12.5px;color:var(--muted);">تتم المعالجة بالكامل داخل متصفحك دون رفع ملفاتك إلى أي خادم</div>
+          <span class="btn btn-primary btn-sm" style="margin-top:6px;">📁 اختر ملفاً من جهازك</span>
+        </label>
+        <input id="renamerFileInput" type="file" accept=".zip,.pdf" multiple style="display:none;">
+
+        <div class="progress-wrap" id="renamerProgressWrap">
+          <div class="progress-fill" id="renamerProgressBar"></div>
+        </div>
+        <div id="renamerProgressText" style="font-size:12.5px;color:var(--muted);margin-top:6px;text-align:center;"></div>
+      </div>
+
+      <div class="modal-section" style="margin-bottom:0;">
+        <h4>⚙️ إعدادات المعالجة</h4>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="renamerPrefixPattern">نمط البادئة المراد حذفها (Regex)</label>
+          <input id="renamerPrefixPattern" type="text" value="^Stunden-Einzelnachweis_\d{4}_[A-Za-z]+_\d+_" dir="ltr">
+        </div>
+        <div class="cleaner-checks" style="flex-direction:column;gap:10px;margin-bottom:14px;">
+          <label><input id="renamerReverseToggle" type="checkbox" checked> <span>عكس الاسم (الأول ثم اللقب)</span></label>
+          <label><input id="renamerReadPdfToggle" type="checkbox" checked> <span>قراءة الاسم الدقيق من داخل PDF</span></label>
+          <label><input id="renamerDedupeToggle" type="checkbox" checked onchange="renderRenamerResults()"> <span>إزالة التكرار من قائمة الشيت</span></label>
+        </div>
+        <button id="renamerReprocessBtn" type="button" class="btn btn-primary" style="width:100%;" disabled onclick="processRenamerFiles()">🔄 إعادة تطبيق الإعدادات</button>
+      </div>
+    </div>
+
+    <div id="renamerStatsSection" class="stats-grid" style="display:none;grid-template-columns:repeat(3,1fr);">
+      <div class="stat-card" style="cursor:default;">
+        <div class="num" id="renamerStatTotal">0</div>
+        <div class="lbl">إجمالي الملفات</div>
+      </div>
+      <div class="stat-card" style="cursor:default;">
+        <div class="num" id="renamerStatUnique" style="color:var(--success)">0</div>
+        <div class="lbl">السائقون في القائمة</div>
+      </div>
+      <div class="stat-card" style="cursor:default;">
+        <div class="num" id="renamerStatDupes" style="color:#d97706">0</div>
+        <div class="lbl">ملفات مكررة (<span dir="ltr">_2</span>)</div>
+      </div>
+    </div>
+
+    <div id="renamerOutputSection" class="two-col-grid" style="display:none;">
+      <div>
+        <div class="box-head">
+          <span>قائمة الأسماء لـ Google Sheets</span>
+          <button type="button" class="btn btn-success btn-sm" id="renamerCopyBtn" onclick="copyRenamerList()">📋 نسخ القائمة</button>
+        </div>
+        <textarea id="renamerNamesTextarea" class="code-area output-area" rows="14" readonly></textarea>
+      </div>
+
+      <div>
+        <div class="box-head">
+          <span>معاينة إعادة التسمية</span>
+          <button type="button" class="btn btn-primary btn-sm" id="renamerDownloadZipBtn" disabled onclick="downloadRenamerZip()">📥 تحميل الأرشيف (.zip)</button>
+        </div>
+        <div class="table-wrap" style="max-height:360px;margin-top:0;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>الاسم الأصلي</th>
+                <th>الاسم الجديد</th>
+                <th>المصدر</th>
+              </tr>
+            </thead>
+            <tbody id="renamerPreviewBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    Developed by <strong>abo3mad</strong> &copy; 2026
+  </footer>
+</div>
+
+<!-- Users & Password Management Modal -->
+<div class="modal-backdrop" id="accountModal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3>👤 Users &amp; Password Management</h3>
+      <button type="button" class="btn" onclick="document.getElementById('accountModal').style.display='none'">✕ Close</button>
+    </div>
+
+    <div id="accountFeedback" class="alert-box"></div>
+
+    <div class="modal-section">
+      <h4>Add New User</h4>
+      <form onsubmit="handleAddUser(event)" class="grid-controls">
+        <div class="field">
+          <label for="newUsername">New Username</label>
+          <input type="text" id="newUsername" placeholder="e.g. dispatcher1" required>
+        </div>
+        <div class="field">
+          <label for="newUserPassword">Password</label>
+          <input type="password" id="newUserPassword" placeholder="Enter password" required>
+        </div>
+        <div class="field">
+          <button type="submit" class="btn btn-success" style="width:100%;">+ Add User</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-section">
+      <h4>Change Password</h4>
+      <form onsubmit="handleChangePassword(event)" class="grid-controls">
+        <div class="field">
+          <label for="pwTargetUser">Select User</label>
+          <select id="pwTargetUser"></select>
+        </div>
+        <div class="field">
+          <label for="newPasswordInput">New Password</label>
+          <input type="password" id="newPasswordInput" placeholder="Enter new password" required>
+        </div>
+        <div class="field">
+          <button type="submit" class="btn btn-primary" style="width:100%;">Update Password</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-section" style="margin-bottom:0;">
+      <h4>Registered Users</h4>
+      <div class="table-wrap" style="max-height:220px;margin-top:0;">
+        <table>
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Audit Preview Modal -->
+<div class="modal-backdrop" id="auditPreviewModal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3>Inspect Parsed Driver Schedule</h3>
+      <button type="button" class="btn" onclick="document.getElementById('auditPreviewModal').style.display='none'">✕ Close</button>
+    </div>
+    <div class="field" style="margin-bottom:12px;">
+      <label>Select Driver Sheet</label>
+      <select id="previewDriverSelect" onchange="renderDriverPreview()"></select>
+    </div>
+    <div id="previewContent">Upload a schedule workbook first.</div>
+  </div>
+</div>
+
+<script>
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+// Theme & Users Management
+function applyGlobalTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const label = theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+  const btn = document.getElementById('globalThemeBtn');
+  if (btn) btn.textContent = label;
+  document.querySelectorAll('#loginScreen .theme-toggle-btn').forEach(b => b.textContent = label);
+  try { localStorage.setItem('abo3mad_suite_theme', theme); } catch (e) {}
+}
+
+function toggleGlobalTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  applyGlobalTheme(cur === 'dark' ? 'light' : 'dark');
+}
+
+try {
+  const savedTheme = localStorage.getItem('abo3mad_suite_theme');
+  if (savedTheme) applyGlobalTheme(savedTheme);
+} catch (e) {}
+
+const USERS_STORAGE_KEY = 'abo3mad_suite_users_v1';
+const DEFAULT_USERS = { "abo3mad": "1234" };
+
+function loadUsersMap() {
+  try {
+    const raw = localStorage.getItem(USERS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) return parsed;
+    }
+  } catch (e) {}
+  saveUsersMap(DEFAULT_USERS);
+  return { ...DEFAULT_USERS };
+}
+
+function saveUsersMap(map) {
+  try { localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
+}
+
+let usersMap = loadUsersMap();
+let currentLoggedUser = null;
+
+function openWorkspaceForUser(username) {
+  currentLoggedUser = username;
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+  document.getElementById('activeUserBadge').textContent = `👤 ${username}`;
+  try { sessionStorage.setItem('abo3mad_logged_user', username); } catch (e) {}
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginError');
+  if (usersMap[u] && usersMap[u] === p) {
+    errEl.textContent = '';
+    openWorkspaceForUser(u);
+  } else {
+    errEl.textContent = 'Invalid username or password.';
+  }
+}
+
+function logoutUser() {
+  currentLoggedUser = null;
+  try { sessionStorage.removeItem('abo3mad_logged_user'); } catch (e) {}
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+try {
+  const existingSessionUser = sessionStorage.getItem('abo3mad_logged_user');
+  if (existingSessionUser && usersMap[existingSessionUser]) openWorkspaceForUser(existingSessionUser);
+} catch (e) {}
+
+function showAccountMsg(msg, isError = false) {
+  const el = document.getElementById('accountFeedback');
+  el.textContent = msg;
+  el.style.display = 'block';
+  el.style.borderColor = isError ? 'var(--danger)' : 'var(--success)';
+  el.style.background = isError ? 'rgba(239, 68, 68, 0.12)' : 'rgba(16, 185, 129, 0.12)';
+}
+
+function renderUsersModalUI() {
+  const selectEl = document.getElementById('pwTargetUser');
+  const tbody = document.getElementById('usersTableBody');
+  const usernames = Object.keys(usersMap);
+  selectEl.innerHTML = '';
+  tbody.innerHTML = '';
+
+  usernames.forEach(u => {
+    const opt = document.createElement('option');
+    opt.value = u;
+    opt.textContent = u;
+    if (u === currentLoggedUser) opt.selected = true;
+    selectEl.appendChild(opt);
+
+    const tr = document.createElement('tr');
+    const isOwner = u === 'abo3mad';
+    const isCurrent = u === currentLoggedUser;
+    tr.innerHTML = `
+      <td><strong>${escapeHtml(u)}</strong> ${isCurrent ? '<span class="row-badge">Active</span>' : ''}</td>
+      <td>${isOwner ? 'Owner' : 'User'}</td>
+      <td>${isOwner ? '<span style="color:var(--muted);font-size:12px;">Protected</span>' : `<button type="button" class="btn btn-danger btn-sm" onclick="deleteUserAccount('${escapeHtml(u)}')">Delete</button>`}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function openAccountModal() {
+  document.getElementById('accountFeedback').style.display = 'none';
+  document.getElementById('newUsername').value = '';
+  document.getElementById('newUserPassword').value = '';
+  document.getElementById('newPasswordInput').value = '';
+  renderUsersModalUI();
+  document.getElementById('accountModal').style.display = 'flex';
+}
+
+function handleAddUser(e) {
+  e.preventDefault();
+  const u = document.getElementById('newUsername').value.trim();
+  const p = document.getElementById('newUserPassword').value;
+  if (!u || !p) return showAccountMsg('Username and password are required.', true);
+  if (usersMap[u]) return showAccountMsg('This username already exists.', true);
+  usersMap[u] = p;
+  saveUsersMap(usersMap);
+  document.getElementById('newUsername').value = '';
+  document.getElementById('newUserPassword').value = '';
+  renderUsersModalUI();
+  showAccountMsg(`User "${u}" added successfully.`);
+}
+
+function handleChangePassword(e) {
+  e.preventDefault();
+  const targetUser = document.getElementById('pwTargetUser').value;
+  const newPass = document.getElementById('newPasswordInput').value;
+  if (!targetUser || !usersMap[targetUser]) return showAccountMsg('Select a valid user.', true);
+  usersMap[targetUser] = newPass;
+  saveUsersMap(usersMap);
+  document.getElementById('newPasswordInput').value = '';
+  showAccountMsg(`Password updated for "${targetUser}".`);
+}
+
+function deleteUserAccount(username) {
+  if (username === 'abo3mad' || username === currentLoggedUser) return;
+  delete usersMap[username];
+  saveUsersMap(usersMap);
+  renderUsersModalUI();
+  showAccountMsg(`User "${username}" removed.`);
+}
+
+function switchTab(tabKey, btnEl) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  const panel = document.getElementById('panel-' + tabKey);
+  if (panel) panel.classList.add('active');
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// ==========================================
+// 1. AUDIT V8 ENGINE
+// ==========================================
+const MiniXLSX = (() => {
+  const crcTable = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    crcTable[n] = c;
+  }
+  function crc32(buf) {
+    let crc = 0 ^ (-1);
+    for (let i = 0; i < buf.length; i++) crc = (crc >>> 8) ^ crcTable[(crc ^ buf[i]) & 0xff];
+    return (crc ^ (-1)) >>> 0;
+  }
+  async function unzip(arrayBuffer) {
+    const view = new DataView(arrayBuffer);
+    const bytes = new Uint8Array(arrayBuffer);
+    let eocd = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd === -1) throw new Error("Invalid XLSX/ZIP file");
+    const cdOffset = view.getUint32(eocd + 16, true);
+    const entriesCount = view.getUint16(eocd + 10, true);
+    let ptr = cdOffset;
+    const files = {};
+    const dec = new TextDecoder("utf-8");
+    for (let i = 0; i < entriesCount; i++) {
+      if (view.getUint32(ptr, true) !== 0x02014b50) break;
+      const compMethod = view.getUint16(ptr + 10, true);
+      const compSize = view.getUint32(ptr + 20, true);
+      const nameLen = view.getUint16(ptr + 28, true);
+      const extraLen = view.getUint16(ptr + 30, true);
+      const commentLen = view.getUint16(ptr + 32, true);
+      const localHeaderOffset = view.getUint32(ptr + 42, true);
+      const name = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+      ptr += 46 + nameLen + extraLen + commentLen;
+      const lNameLen = view.getUint16(localHeaderOffset + 26, true);
+      const lExtraLen = view.getUint16(localHeaderOffset + 28, true);
+      const dataStart = localHeaderOffset + 30 + lNameLen + lExtraLen;
+      const compData = bytes.subarray(dataStart, dataStart + compSize);
+      if (compMethod === 0) files[name] = compData;
+      else if (compMethod === 8) {
+        const ds = new DecompressionStream("deflate-raw");
+        const writer = ds.writable.getWriter();
+        writer.write(compData);
+        writer.close();
+        files[name] = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+      }
+    }
+    return files;
+  }
+  function colToIndex(colStr) {
+    let n = 0;
+    for (let i = 0; i < colStr.length; i++) n = n * 26 + (colStr.charCodeAt(i) - 64);
+    return n - 1;
+  }
+  function idxToCol(n) {
+    let s = ""; n++;
+    while (n > 0) { let m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - m) / 26); }
+    return s;
+  }
+  async function readWorkbook(arrayBuffer) {
+    const files = await unzip(arrayBuffer);
+    const dec = new TextDecoder("utf-8");
+    const parser = new DOMParser();
+    let sharedStrings = [];
+    if (files["xl/sharedStrings.xml"]) {
+      const ssDoc = parser.parseFromString(dec.decode(files["xl/sharedStrings.xml"]), "application/xml");
+      const siList = ssDoc.getElementsByTagName("si");
+      for (let i = 0; i < siList.length; i++) {
+        const tNodes = siList[i].getElementsByTagName("t");
+        let txt = "";
+        for (let j = 0; j < tNodes.length; j++) txt += tNodes[j].textContent;
+        sharedStrings.push(txt);
+      }
+    }
+    const wbDoc = parser.parseFromString(dec.decode(files["xl/workbook.xml"]), "application/xml");
+    const relsDoc = parser.parseFromString(dec.decode(files["xl/_rels/workbook.xml.rels"]), "application/xml");
+    const relMap = {};
+    const rels = relsDoc.getElementsByTagName("Relationship");
+    for (let i = 0; i < rels.length; i++) {
+      let target = rels[i].getAttribute("Target");
+      if (target.startsWith("/")) target = target.slice(1);
+      else if (!target.startsWith("xl/")) target = "xl/" + target;
+      relMap[rels[i].getAttribute("Id")] = target;
+    }
+    const sheets = {};
+    const sheetOrder = [];
+    const sheetNodes = wbDoc.getElementsByTagName("sheet");
+    for (let i = 0; i < sheetNodes.length; i++) {
+      const name = sheetNodes[i].getAttribute("name");
+      const rId = sheetNodes[i].getAttribute("r:id") || sheetNodes[i].getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+      const path = relMap[rId];
+      sheetOrder.push(name);
+      if (!path || !files[path]) { sheets[name] = []; continue; }
+      const sDoc = parser.parseFromString(dec.decode(files[path]), "application/xml");
+      const rowNodes = sDoc.getElementsByTagName("row");
+      const rows = [];
+      for (let r = 0; r < rowNodes.length; r++) {
+        const rIdxAttr = rowNodes[r].getAttribute("r");
+        const rIdx = rIdxAttr ? parseInt(rIdxAttr, 10) - 1 : rows.length;
+        while (rows.length <= rIdx) rows.push([]);
+        const cNodes = rowNodes[r].getElementsByTagName("c");
+        for (let c = 0; c < cNodes.length; c++) {
+          const ref = cNodes[c].getAttribute("r") || "";
+          const colLetters = ref.replace(/[0-9]/g, "");
+          const cIdx = colLetters ? colToIndex(colLetters) : c;
+          const t = cNodes[c].getAttribute("t");
+          let val = "";
+          if (t === "inlineStr") {
+            const tEl = cNodes[c].getElementsByTagName("t")[0];
+            val = tEl ? tEl.textContent : "";
+          } else {
+            const vEl = cNodes[c].getElementsByTagName("v")[0];
+            const raw = vEl ? vEl.textContent : "";
+            if (t === "s") val = sharedStrings[parseInt(raw, 10)] ?? "";
+            else if (t === "b") val = raw === "1" ? "TRUE" : "FALSE";
+            else if (t === "str" || t === "e") val = raw;
+            else val = raw !== "" && !isNaN(Number(raw)) ? Number(raw) : raw;
+          }
+          rows[rIdx][cIdx] = val;
+        }
+      }
+      sheets[name] = rows;
+    }
+    return { sheets, sheetOrder };
+  }
+  function escXml(s) {
+    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function writeXlsxBlob(rows, rowColors) {
+    const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD9EAD3"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFCFE2F3"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF4CCCC"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="4" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="5" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="6" borderId="0" xfId="0" applyFill="1"/></cellXfs></styleSheet>`;
+    let sheetRowsXml = "";
+    rows.forEach((row, rIdx) => {
+      const styleIdx = rIdx === 0 ? 1 : (rowColors[rIdx] || 0);
+      sheetRowsXml += `<row r="${rIdx + 1}">`;
+      row.forEach((val, cIdx) => {
+        const ref = idxToCol(cIdx) + (rIdx + 1);
+        sheetRowsXml += `<c r="${ref}" t="inlineStr" s="${styleIdx}"><is><t>${escXml(val)}</t></is></c>`;
+      });
+      sheetRowsXml += `</row>`;
+    });
+    const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${sheetRowsXml}</sheetData></worksheet>`;
+    const files = [
+      { name: "[Content_Types].xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>` },
+      { name: "_rels/.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+      { name: "xl/workbook.xml", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Audit_Results" sheetId="1" r:id="rId1"/></sheets></workbook>` },
+      { name: "xl/_rels/workbook.xml.rels", data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+      { name: "xl/styles.xml", data: stylesXml },
+      { name: "xl/worksheets/sheet1.xml", data: sheetXml }
+    ];
+    const enc = new TextEncoder();
+    const parts = [];
+    const cd = [];
+    let offset = 0;
+    for (const f of files) {
+      const nameBytes = enc.encode(f.name);
+      const dataBytes = enc.encode(f.data);
+      const crc = crc32(dataBytes);
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const lhv = new DataView(lh.buffer);
+      lhv.setUint32(0, 0x04034b50, true); lhv.setUint16(4, 20, true); lhv.setUint32(14, crc, true);
+      lhv.setUint32(18, dataBytes.length, true); lhv.setUint32(22, dataBytes.length, true); lhv.setUint16(26, nameBytes.length, true);
+      lh.set(nameBytes, 30);
+      parts.push(lh, dataBytes);
+      const cde = new Uint8Array(46 + nameBytes.length);
+      const cdev = new DataView(cde.buffer);
+      cdev.setUint32(0, 0x02014b50, true); cdev.setUint16(4, 20, true); cdev.setUint16(6, 20, true);
+      cdev.setUint32(16, crc, true); cdev.setUint32(20, dataBytes.length, true); cdev.setUint32(24, dataBytes.length, true);
+      cdev.setUint16(28, nameBytes.length, true); cdev.setUint32(42, offset, true);
+      cde.set(nameBytes, 46);
+      cd.push(cde);
+      offset += lh.length + dataBytes.length;
+    }
+    const cdSize = cd.reduce((a, b) => a + b.length, 0);
+    const eocd = new Uint8Array(22);
+    const eocdv = new DataView(eocd.buffer);
+    eocdv.setUint32(0, 0x06054b50, true); eocdv.setUint16(8, files.length, true); eocdv.setUint16(10, files.length, true);
+    eocdv.setUint32(12, cdSize, true); eocdv.setUint32(16, offset, true);
+    return new Blob([...parts, ...cd, eocd], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  }
+  return { readWorkbook, writeXlsxBlob, idxToCol };
+})();
+
+let tripsData = [], dynamicHeaders = [], maxColCount = 8, parsedSchedules = {}, auditRows = [], filteredAuditRows = [];
+function showAuditAlert(msg) { const el = document.getElementById("auditAlert"); el.textContent = msg; el.style.display = "block"; }
+function normalizeName(str) { return String(str ?? "").trim().replace(/\s+/g, " ").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase(); }
+function parseTimestampMs(val) {
+  if (val === null || val === undefined || val === "") return null;
+  if (typeof val === "number") return Math.round((val - 25569) * 86400 * 1000);
+  const s = String(val).trim();
+  let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.(\d+))?)?)?$/);
+  if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0), m[7] ? parseInt(m[7].padEnd(3, "0").slice(0, 3), 10) : 0);
+  m = s.match(/^(?:[A-Za-zÄÖÜäöüß]{2,3}\s+)?(\d{1,2})[\.\/](\d{1,2})[\.\/](\d{4})(?:[T\s]+(\d{1,2}):(\d{1,2})(?::(\d{1,2})(?:\.(\d+))?)?)?$/);
+  if (m) return Date.UTC(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0), m[7] ? parseInt(m[7].padEnd(3, "0").slice(0, 3), 10) : 0);
+  return null;
+}
+function parseTimeOnlyMs(val) {
+  if (val === null || val === undefined || val === "") return null;
+  if (typeof val === "number") return Math.round((val % 1) * 86400 * 1000);
+  const m = String(val).trim().match(/(?:^|\s)(\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?$/);
+  if (!m) return null;
+  return (((+m[1] * 3600) + (+m[2] * 60) + +(m[3] || 0)) * 1000) + (m[4] ? parseInt(m[4].padEnd(3, "0").slice(0, 3), 10) : 0);
+}
+function formatMs(ms) {
+  if (ms === null || isNaN(ms)) return "";
+  const d = new Date(ms), pad = (n, l = 2) => String(n).padStart(l, "0");
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}.${pad(d.getUTCMilliseconds(), 3)}`;
+}
+function formatDateOnly(ms) {
+  if (ms === null || isNaN(ms)) return "";
+  const d = new Date(ms), pad = n => String(n).padStart(2, "0");
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+}
+function parseScheduleWorkbook(wb) {
+  const result = {};
+  for (const sheetName of wb.sheetOrder) {
+    const rows = wb.sheets[sheetName] || [], shifts = [];
+    for (let r = 0; r < rows.length; r++) {
+      const row = rows[r] || [], dateMs = parseTimestampMs(row[0]);
+      if (dateMs === null) continue;
+      const dObj = new Date(dateMs), dayStartMs = Date.UTC(dObj.getUTCFullYear(), dObj.getUTCMonth(), dObj.getUTCDate());
+      const s1Start = parseTimeOnlyMs(row[1]), s1End = parseTimeOnlyMs(row[2]);
+      if (s1Start !== null && s1End !== null) {
+        let start = dayStartMs + s1Start, end = dayStartMs + s1End;
+        if (end <= start) end += 86400000;
+        shifts.push({ type: 1, dateStr: formatDateOnly(dayStartMs), start, end, label: `${String(row[1]).trim()} - ${String(row[2]).trim()}` });
+      }
+      const s2Start = parseTimeOnlyMs(row[3]), s2End = parseTimeOnlyMs(row[4]);
+      if (s2Start !== null && s2End !== null) {
+        let start = dayStartMs + s2Start, end = dayStartMs + s2End;
+        if (end <= start) end += 86400000;
+        shifts.push({ type: 2, dateStr: formatDateOnly(dayStartMs), start, end, label: `${String(row[3]).trim()} - ${String(row[4]).trim()}` });
+      }
+    }
+    result[normalizeName(sheetName)] = { sheetName, shifts };
+  }
+  return result;
+}
+document.getElementById("tripsFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const wb = await MiniXLSX.readWorkbook(await file.arrayBuffer());
+    const targetSheet = wb.sheets["Sheet1"] ? "Sheet1" : wb.sheetOrder[0];
+    tripsData = wb.sheets[targetSheet] || [];
+    showAuditAlert(`Loaded ${Math.max(0, tripsData.length - 1)} trip rows from "${targetSheet}".`);
+    updatePreviewDropdown();
+  } catch (err) { showAuditAlert("Error reading trips file: " + err.message); }
+});
+document.getElementById("scheduleFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const wb = await MiniXLSX.readWorkbook(await file.arrayBuffer());
+    parsedSchedules = parseScheduleWorkbook(wb);
+    showAuditAlert(`Loaded ${wb.sheetOrder.length} driver sheets from "${file.name}".`);
+    updatePreviewDropdown();
+  } catch (err) { showAuditAlert("Error reading schedule file: " + err.message); }
+});
+function updatePreviewDropdown() {
+  const sel = document.getElementById("previewDriverSelect"); sel.innerHTML = "";
+  Object.values(parsedSchedules).forEach(item => {
+    const opt = document.createElement("option");
+    opt.value = normalizeName(item.sheetName); opt.textContent = `${item.sheetName} (${item.shifts.length} shifts parsed)`;
+    sel.appendChild(opt);
+  });
+  renderDriverPreview();
+}
+function openPreviewModal() { document.getElementById("auditPreviewModal").style.display = "flex"; renderDriverPreview(); }
+function renderDriverPreview() {
+  const key = document.getElementById("previewDriverSelect").value, box = document.getElementById("previewContent");
+  if (!key || !parsedSchedules[key]) return (box.innerHTML = "<p>No driver schedule loaded yet.</p>");
+  const info = parsedSchedules[key];
+  if (!info.shifts.length) return (box.innerHTML = `<p style="color:#dc2626">Sheet "${escapeHtml(info.sheetName)}" has 0 valid shifts.</p>`);
+  box.innerHTML = `<table><thead><tr><th>Date</th><th>Shift</th><th>Start (UTC)</th><th>End (UTC)</th></tr></thead><tbody>` +
+    info.shifts.map(s => `<tr><td>${s.dateStr}</td><td>Shift ${s.type}</td><td>${formatMs(s.start)}</td><td>${formatMs(s.end)}</td></tr>`).join("") + `</tbody></table>`;
+}
+function buildDynamicHeaders() {
+  maxColCount = 8;
+  tripsData.forEach(row => { if (Array.isArray(row) && row.length > maxColCount) maxColCount = row.length; });
+  const headerRow = tripsData[0] || []; dynamicHeaders = [];
+  for (let c = 0; c < maxColCount; c++) {
+    const colLetter = MiniXLSX.idxToCol(c), rawHeader = String(headerRow[c] ?? "").trim();
+    dynamicHeaders.push(rawHeader ? `${rawHeader} (${colLetter})` : (c === 0 ? "Request Time (A)" : c === 2 ? "Trip Start (C)" : c === 3 ? "Trip End (D)" : c === 5 ? "Driver (F)" : `Col ${colLetter}`));
+  }
+  document.getElementById("auditTableHead").innerHTML = `<tr><th>Row</th>` + dynamicHeaders.map(h => `<th>${escapeHtml(h)}</th>`).join("") + `<th>Audit Result</th><th>Matched Shift</th></tr>`;
+}
+function runAudit() {
+  if (tripsData.length <= 1) return showAuditAlert("Please upload a Main Trips workbook first (or click Load Demo Data).");
+  buildDynamicHeaders();
+  const mode = document.getElementById("checkMode").value, graceMs = (parseFloat(document.getElementById("graceMinutes").value) || 0) * 60000;
+  auditRows = []; const firstTripMap = {};
+  for (let i = 1; i < tripsData.length; i++) {
+    const r = tripsData[i] || [], driverRaw = String(r[5] ?? "").trim();
+    if (!r.some(cell => cell !== null && cell !== undefined && String(cell).trim() !== "")) continue;
+    const tA = parseTimestampMs(r[0]), tC = parseTimestampMs(r[2]), tD = parseTimestampMs(r[3]);
+    const allCells = [];
+    for (let c = 0; c < maxColCount; c++) allCells.push(c === 0 && tA !== null ? formatMs(tA) : c === 2 && tC !== null ? formatMs(tC) : c === 3 && tD !== null ? formatMs(tD) : String(r[c] ?? ""));
+    const rowObj = { rowNum: i + 1, cells: allCells, driver: driverRaw, status: "", category: "WARN", colorCode: 5, shiftInfo: "-", dateStr: formatDateOnly(tC ?? tA) };
+    if (!driverRaw) { rowObj.status = "Missing Driver"; auditRows.push(rowObj); continue; }
+    let invalid = (mode === "ACD" && (tA === null || tC === null || tD === null || tD < tC)) || (mode === "AC" && (tA === null || tC === null)) || (mode === "A_ONLY" && tA === null) || (mode === "C_ONLY" && tC === null);
+    if (invalid) { rowObj.status = "Invalid Time"; auditRows.push(rowObj); continue; }
+    const dKey = normalizeName(driverRaw), schedObj = parsedSchedules[dKey];
+    if (!schedObj) { rowObj.status = "No Driver Sheet"; auditRows.push(rowObj); continue; }
+    if (!schedObj.shifts || !schedObj.shifts.length) { rowObj.status = "No Schedule"; auditRows.push(rowObj); continue; }
+    let matchedShift = null;
+    for (const sh of schedObj.shifts) {
+      const sStart = sh.start - graceMs, sEnd = sh.end + graceMs;
+      const ok = mode === "ACD" ? (tA >= sStart && tA <= sEnd && tC >= sStart && tC <= sEnd && tD >= sStart && tD <= sEnd)
+        : mode === "AC" ? (tA >= sStart && tA <= sEnd && tC >= sStart && tC <= sEnd)
+        : mode === "A_ONLY" ? (tA >= sStart && tA <= sEnd) : (tC >= sStart && tC <= sEnd);
+      if (ok) { matchedShift = sh; break; }
+    }
+    if (matchedShift) {
+      rowObj.status = "Inside Shift"; rowObj.category = "INSIDE"; rowObj.colorCode = 0;
+      rowObj.shiftInfo = `Shift ${matchedShift.type} (${matchedShift.dateStr} | ${matchedShift.label})`;
+      const refTime = (tC !== null) ? tC : tA, shiftKey = `${dKey}|${matchedShift.start}|${matchedShift.type}`, idx = auditRows.length;
+      if (!firstTripMap[shiftKey] || refTime < firstTripMap[shiftKey].time) firstTripMap[shiftKey] = { time: refTime, idx, type: matchedShift.type };
+    } else {
+      rowObj.status = "Outside Shift"; rowObj.category = "OUTSIDE"; rowObj.colorCode = 4;
+    }
+    auditRows.push(rowObj);
+  }
+  Object.values(firstTripMap).forEach(entry => {
+    const row = auditRows[entry.idx];
+    row.status = entry.type === 1 ? "First Trip - Shift 1" : "First Trip - Shift 2";
+    row.category = entry.type === 1 ? "FIRST_1" : "FIRST_2";
+    row.colorCode = entry.type === 1 ? 2 : 3;
+  });
+  populateAuditDriverFilter(); updateAuditStats(); applyAuditFilters();
+  showAuditAlert(`Audit completed for ${auditRows.length} trips (${maxColCount} columns loaded).`);
+}
+function populateAuditDriverFilter() {
+  const sel = document.getElementById("filterDriver"), drivers = [...new Set(auditRows.map(r => r.driver).filter(Boolean))].sort();
+  sel.innerHTML = `<option value="ALL">All Drivers (${drivers.length})</option>` + drivers.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+}
+function updateAuditStats() {
+  document.getElementById("cntAll").textContent = auditRows.length;
+  document.getElementById("cntFirst1").textContent = auditRows.filter(r => r.category === "FIRST_1").length;
+  document.getElementById("cntFirst2").textContent = auditRows.filter(r => r.category === "FIRST_2").length;
+  document.getElementById("cntInside").textContent = auditRows.filter(r => r.category === "INSIDE").length;
+  document.getElementById("cntOutside").textContent = auditRows.filter(r => r.category === "OUTSIDE").length;
+  document.getElementById("cntWarn").textContent = auditRows.filter(r => r.category === "WARN").length;
+}
+function setAuditStatusFilter(cat, cardEl) {
+  document.getElementById("filterStatus").value = cat;
+  document.querySelectorAll("#panel-audit .stat-card").forEach(c => c.classList.remove("active"));
+  if (cardEl) cardEl.classList.add("active");
+  applyAuditFilters();
+}
+function applyAuditFilters() {
+  const fDriver = document.getElementById("filterDriver").value, fStatus = document.getElementById("filterStatus").value;
+  const fDate = document.getElementById("filterDate").value, fSearch = document.getElementById("filterSearch").value.trim().toLowerCase();
+  filteredAuditRows = auditRows.filter(r => {
+    if (fDriver !== "ALL" && r.driver !== fDriver) return false;
+    if (fStatus !== "ALL" && r.category !== fStatus) return false;
+    if (fDate && r.dateStr !== fDate) return false;
+    if (fSearch && !`${r.cells.join(" ")} ${r.status} ${r.shiftInfo}`.toLowerCase().includes(fSearch)) return false;
+    return true;
+  });
+  renderAuditTable();
+}
+function renderAuditTable() {
+  const tbody = document.getElementById("auditTableBody"); tbody.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  filteredAuditRows.forEach(r => {
+    const tr = document.createElement("tr");
+    if (r.category === "FIRST_1") tr.className = "st-green";
+    else if (r.category === "FIRST_2") tr.className = "st-blue";
+    else if (r.category === "OUTSIDE") tr.className = "st-red";
+    else if (r.category === "WARN") tr.className = "st-yellow";
+    tr.innerHTML = `<td>${r.rowNum}</td>` + r.cells.map((c, idx) => `<td dir="auto">${idx === 5 ? `<strong>${escapeHtml(c)}</strong>` : escapeHtml(c)}</td>`).join("") + `<td><span class="row-badge">${escapeHtml(r.status)}</span></td><td>${escapeHtml(r.shiftInfo)}</td>`;
+    frag.appendChild(tr);
+  });
+  tbody.appendChild(frag);
+}
+function exportAuditExcel() {
+  if (!filteredAuditRows.length) return showAuditAlert("No rows to export.");
+  const rows = [[...dynamicHeaders, "Audit Result", "Matched Shift"]], colors = [1];
+  filteredAuditRows.forEach(r => { rows.push([...r.cells, r.status, r.shiftInfo]); colors.push(r.colorCode); });
+  const url = URL.createObjectURL(MiniXLSX.writeXlsxBlob(rows, colors));
+  const a = document.createElement("a"); a.href = url; a.download = "Driver_Shift_Audit_Full_abo3mad.xlsx"; a.click(); URL.revokeObjectURL(url);
+}
+function loadAuditDemo() {
+  parsedSchedules = parseScheduleWorkbook({
+    sheetOrder: ["Assaf Almousa Alassaf", "أحمد البغدادي"],
+    sheets: {
+      "Assaf Almousa Alassaf": [["Datum", "Von", "Bis", "Von", "Bis"], ["Do 01.10.2026", "07:35", "10:40", "11:35", "14:45"], ["Fr 09.10.2026", "17:40", "20:55", "21:50", "01:05"]],
+      "أحمد البغدادي": [["Datum", "Von", "Bis", "Von", "Bis"], ["Do 01.10.2026", "08:00", "12:00", "14:00", "18:00"]]
+    }
+  });
+  tripsData = [
+    ["Request", "Trip ID", "Start", "End", "Status", "Driver", "Plate", "Pickup Address", "Dropoff Address", "Price (€)", "Payment"],
+    ["2026-10-01 07:40:00.000", "TR-1001", "2026-10-01 07:45:12.000", "2026-10-01 08:15:00.000", "Completed", "Assaf Almousa Alassaf", "B-TX 101", "Hauptbahnhof", "Flughafen BER", "42.50", "Card"],
+    ["2026-10-01 11:40:00.000", "TR-1002", "2026-10-01 11:45:00.000", "2026-10-01 12:10:00.000", "Completed", "Assaf Almousa Alassaf", "B-TX 101", "Alexanderplatz", "Potsdamer Platz", "18.00", "Cash"],
+    ["2026-10-01 09:00:00.000", "TR-1004", "2026-10-01 09:05:00.000", "2026-10-01 09:30:00.000", "Completed", "أحمد البغدادي", "B-TX 202", "Charlottenburg", "Mitte", "22.50", "Cash"]
+  ];
+  updatePreviewDropdown(); runAudit();
+}
+
+// ==========================================
+// 2. PRICING CALCULATOR ENGINE
+// ==========================================
+let priceDebounce;
+function processPriceLines() { clearTimeout(priceDebounce); priceDebounce = setTimeout(calculatePriceAll, 50); }
+function calculateSinglePrice(val) {
+  if (!val) return "";
+  const B = Number(val.trim().replace(',', '.'));
+  if (val.trim() === "" || isNaN(B)) return "";
+  const res = B < 1 ? B + 6 : B <= 10 ? B + 5 : B <= 20 ? B * 1.4 : B * 1.3;
+  return Math.round(res * 100) / 100;
+}
+function calculatePriceAll() {
+  const rawText = document.getElementById('priceInputArea').value;
+  if (!rawText) {
+    document.getElementById('priceOutputArea').value = "";
+    document.getElementById('priceInputCount').innerText = "0 rows";
+    document.getElementById('priceValidCount').innerText = "0 calculated";
+    document.getElementById('priceSumDisplay').innerText = "Total Sum: 0";
+    return;
+  }
+  const lines = rawText.split(/\r?\n/), results = new Array(lines.length);
+  let valid = 0, totalSum = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const calc = calculateSinglePrice(lines[i]);
+    results[i] = calc;
+    if (calc !== "") { valid++; totalSum += calc; }
+  }
+  document.getElementById('priceOutputArea').value = results.join('\n');
+  document.getElementById('priceInputCount').innerText = lines.length + " rows";
+  document.getElementById('priceValidCount').innerText = valid + " calculated";
+  document.getElementById('priceSumDisplay').innerText = "Total Sum: " + (Math.round(totalSum * 100) / 100).toLocaleString('en-US');
+}
+function copyPriceResults() {
+  const out = document.getElementById('priceOutputArea');
+  if (!out.value) return;
+  out.select();
+  navigator.clipboard.writeText(out.value).then(() => {
+    const btn = document.getElementById('priceCopyBtn'), orig = btn.innerText;
+    btn.innerText = "Copied! ✅"; setTimeout(() => btn.innerText = orig, 1800);
+  });
+}
+function downloadPriceCSV() {
+  const inLines = document.getElementById('priceInputArea').value.split(/\r?\n/), outLines = document.getElementById('priceOutputArea').value.split(/\r?\n/);
+  let csv = "\uFEFFKilometer,Result_abo3mad\n";
+  for (let i = 0; i < inLines.length; i++) csv += `${inLines[i].trim().replace(',', '.')},${outLines[i] || ""}\n`;
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  link.download = "abo3mad_results.csv"; link.click();
+}
+function clearPriceAll() { document.getElementById('priceInputArea').value = ""; calculatePriceAll(); }
+
+// ==========================================
+// 3. DISTANCES NAVIGATOR ENGINE
+// ==========================================
+let distExportRows = [];
+const geoCache = new Map();
+async function getGeoCoordinates(address) {
+  const key = address.trim().toLowerCase();
+  if (geoCache.has(key)) return geoCache.get(key);
+  try {
+    const res1 = await fetch('https://photon.komoot.io/api/?limit=1&q=' + encodeURIComponent(address));
+    if (res1.ok) {
+      const data1 = await res1.json();
+      if (data1.features?.length) {
+        const coords = { lon: data1.features[0].geometry.coordinates[0], lat: data1.features[0].geometry.coordinates[1] };
+        geoCache.set(key, coords); return coords;
+      }
+    }
+  } catch (e) {}
+  try {
+    const res2 = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(address));
+    if (res2.ok) {
+      const data2 = await res2.json();
+      if (data2?.length) {
+        const coords = { lon: parseFloat(data2[0].lon), lat: parseFloat(data2[0].lat) };
+        geoCache.set(key, coords); return coords;
+      }
+    }
+  } catch (e) {}
+  geoCache.set(key, null); return null;
+}
+async function getOsrmRoute(c1, c2) {
+  try {
+    const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${c1.lon},${c1.lat};${c2.lon},${c2.lat}?overview=false`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.routes?.length) return { km: parseFloat((data.routes[0].distance / 1000).toFixed(1)), min: Math.round(data.routes[0].duration / 60) };
+    }
+  } catch (e) {}
+  return null;
+}
+async function calculateDistances() {
+  const calcBtn = document.getElementById('distCalcBtn'), exportBtn = document.getElementById('distExportBtn');
+  const originLines = document.getElementById('distOrigin').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const destLines = document.getElementById('distDestinations').value.split(/\r?\n/).map(l => l.trim()).filter(l => l && l.toLowerCase() !== 'abholort');
+  const pairMode = document.getElementById('distPairMode').value, factor = parseFloat(document.getElementById('distTraffic').value);
+  const status = document.getElementById('distStatus'), progressWrap = document.getElementById('distProgressWrap'), progressBar = document.getElementById('distProgressBar');
+  const tbody = document.querySelector('#distResultsTable tbody');
+  if (!originLines.length || !destLines.length) { status.style.color = '#ef4444'; status.textContent = '⚠️ Please enter at least one origin address and one destination.'; return; }
+  const pairs = [];
+  if (pairMode === 'ALL_PAIRS') originLines.forEach(orig => destLines.forEach(dest => pairs.push({ origin: orig, dest })));
+  else destLines.forEach((dest, i) => pairs.push({ origin: originLines[i] ?? originLines[originLines.length - 1], dest }));
+  calcBtn.disabled = exportBtn.disabled = true; distExportRows = []; tbody.innerHTML = '';
+  document.getElementById('distSummaryCards').style.display = 'none';
+  document.getElementById('distTableWrap').style.display = 'block';
+  progressWrap.style.display = 'block'; progressBar.style.width = '5%';
+  let sumKm = 0, sumMin = 0, sumTrafficMin = 0, successCount = 0;
+  for (let i = 0; i < pairs.length; i++) {
+    const { origin: originText, dest } = pairs[i];
+    progressBar.style.width = Math.round(((i + 1) / pairs.length) * 100) + '%';
+    status.style.color = '#38bdf8'; status.textContent = `🚗 Calculating route (${i + 1} of ${pairs.length})...`;
+    const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(originText)}&destination=${encodeURIComponent(dest)}&travelmode=driving`;
+    const originCoords = await getGeoCoordinates(originText), destCoords = originCoords ? await getGeoCoordinates(dest) : null;
+    const tr = document.createElement('tr');
+    if (!originCoords) {
+      tr.innerHTML = `<td><strong>${i + 1}</strong></td><td>${escapeHtml(originText)}</td><td>${escapeHtml(dest)}</td><td colspan="3" style="color:#ef4444;font-weight:bold;">❌ Origin address not found</td><td><a href="${mapsUrl}" target="_blank" class="map-link">🗺️ Open</a></td>`;
+      distExportRows.push([i + 1, originText, dest, 'Origin not found', '-', '-', mapsUrl]);
+    } else if (destCoords) {
+      const route = await getOsrmRoute(originCoords, destCoords);
+      if (route) {
+        const trafficMin = Math.round(route.min * factor);
+        sumKm += route.km; sumMin += route.min; sumTrafficMin += trafficMin; successCount++;
+        tr.innerHTML = `<td><strong>${i + 1}</strong></td><td>${escapeHtml(originText)}</td><td>${escapeHtml(dest)}</td><td><span class="row-badge">${route.km} km</span></td><td><span class="row-badge">${route.min} min</span></td><td><span class="row-badge">${trafficMin} min</span></td><td><a href="${mapsUrl}" target="_blank" class="map-link">🗺️ Open</a></td>`;
+        distExportRows.push([i + 1, originText, dest, route.km, route.min, trafficMin, mapsUrl]);
+      } else {
+        tr.innerHTML = `<td><strong>${i + 1}</strong></td><td>${escapeHtml(originText)}</td><td>${escapeHtml(dest)}</td><td colspan="3" style="color:#f59e0b;font-weight:bold;">⚠️ Route calculation failed</td><td><a href="${mapsUrl}" target="_blank" class="map-link">🗺️ Open</a></td>`;
+        distExportRows.push([i + 1, originText, dest, 'Route failed', '-', '-', mapsUrl]);
+      }
+    } else {
+      tr.innerHTML = `<td><strong>${i + 1}</strong></td><td>${escapeHtml(originText)}</td><td>${escapeHtml(dest)}</td><td colspan="3" style="color:#ef4444;font-weight:bold;">❌ Destination address not found</td><td><a href="${mapsUrl}" target="_blank" class="map-link">🗺️ Open</a></td>`;
+      distExportRows.push([i + 1, originText, dest, 'Destination not found', '-', '-', mapsUrl]);
+    }
+    tbody.appendChild(tr);
+    await new Promise(r => setTimeout(r, 350));
+  }
+  document.getElementById('distTotalCount').textContent = `${successCount} / ${pairs.length}`;
+  document.getElementById('distTotalKm').textContent = `${sumKm.toFixed(1)} km`;
+  document.getElementById('distTotalMin').textContent = `${sumMin} min`;
+  document.getElementById('distTotalTrafficMin').textContent = `${sumTrafficMin} min`;
+  document.getElementById('distSummaryCards').style.display = 'grid';
+  status.style.color = '#10b981'; status.textContent = '✅ All routes calculated successfully!';
+  calcBtn.disabled = false; if (distExportRows.length) exportBtn.disabled = false;
+}
+function exportDistancesCSV() {
+  if (!distExportRows.length) return;
+  let csv = '\uFEFFIndex;Origin;Destination;Distance (km);Standard Duration (min);With Traffic (min);Google Maps URL\r\n';
+  distExportRows.forEach(r => csv += r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';') + '\r\n');
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  link.download = `Distance_Report_abo3mad_${new Date().toISOString().slice(0, 10)}.csv`; link.click();
+}
+
+// ==========================================
+// 4. PDF + EXCEL MERGER ENGINE
+// ==========================================
+let mergerSelectedFiles = [];
+function handleMergerFiles(files) {
+  mergerSelectedFiles = Array.from(files);
+  const fileList = document.getElementById('mergerFileList'), box = document.getElementById('mergerFileListBox');
+  fileList.innerHTML = ''; document.getElementById('mergerStatus').textContent = '';
+  if (mergerSelectedFiles.length) {
+    box.style.display = 'block'; document.getElementById('mergerFileCount').textContent = mergerSelectedFiles.length;
+    mergerSelectedFiles.forEach(f => { const li = document.createElement('li'); li.textContent = f.name; fileList.appendChild(li); });
+    document.getElementById('mergerBtn').disabled = false;
+  } else { box.style.display = 'none'; document.getElementById('mergerBtn').disabled = true; }
+}
+document.getElementById('mergerFilesInput').addEventListener('change', e => handleMergerFiles(e.target.files));
+const mergerDropZone = document.getElementById('mergerDropZone');
+mergerDropZone.addEventListener('dragover', e => { e.preventDefault(); mergerDropZone.style.opacity = '0.7'; });
+mergerDropZone.addEventListener('dragleave', () => { mergerDropZone.style.opacity = '1'; });
+mergerDropZone.addEventListener('drop', e => { e.preventDefault(); mergerDropZone.style.opacity = '1'; if (e.dataTransfer.files.length) handleMergerFiles(e.dataTransfer.files); });
+function sanitizeSheetName(name, existingNames) {
+  let clean = name.replace(/\.[^/.]+$/, "").replace(/[\/?*[\]:']/g, "_").trim().substring(0, 27) || "Sheet", finalName = clean, i = 1;
+  while (existingNames.includes(finalName)) finalName = `${clean}_${i++}`;
+  existingNames.push(finalName); return finalName;
+}
+function isPdfBuffer(buf) { const b = new Uint8Array(buf.slice(0, 5)); return b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46; }
+async function extractPdfToAoA(arrayBuffer) {
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise, allRowsAoA = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p), tc = await page.getTextContent(), items = tc.items.filter(it => it.str.trim() !== '');
+    if (!items.length) continue;
+    const rawRows = [];
+    items.forEach(it => {
+      const x = it.transform[4], y = it.transform[5], w = it.width || 0;
+      let row = rawRows.find(r => Math.abs(r.y - y) <= 4);
+      if (!row) { row = { y, cells: [] }; rawRows.push(row); }
+      row.cells.push({ x, endX: x + w, text: it.str.trim() });
+    });
+    rawRows.sort((a, b) => b.y - a.y);
+    const allX = [];
+    rawRows.forEach(row => {
+      row.cells.sort((a, b) => a.x - b.x);
+      const merged = [];
+      for (const cell of row.cells) {
+        const prev = merged[merged.length - 1];
+        if (prev && (cell.x - prev.endX <= 3)) { prev.text += ' ' + cell.text; prev.endX = Math.max(prev.endX, cell.endX); }
+        else merged.push({ ...cell });
+      }
+      row.cells = merged;
+      merged.forEach(c => allX.push(c.x));
+    });
+    allX.sort((a, b) => a - b);
+    const anchors = [];
+    for (const x of allX) if (anchors.find(a => Math.abs(a - x) <= 14) === undefined) anchors.push(x);
+    anchors.sort((a, b) => a - b);
+    const grid = rawRows.map(row => {
+      const arr = new Array(anchors.length).fill('');
+      row.cells.forEach(cell => {
+        let best = 0, minD = Infinity;
+        anchors.forEach((a, idx) => { const d = Math.abs(cell.x - a); if (d < minD) { minD = d; best = idx; } });
+        arr[best] = arr[best] ? `${arr[best]} ${cell.text}` : cell.text;
+      });
+      return arr;
+    });
+    allRowsAoA.push(...grid, []);
+  }
+  return allRowsAoA;
+}
+async function mergeAllFiles() {
+  if (!mergerSelectedFiles.length) return;
+  const btn = document.getElementById('mergerBtn'), status = document.getElementById('mergerStatus');
+  btn.disabled = true; status.style.color = 'var(--primary)'; status.textContent = '⏳ Extracting data and merging files...';
+  try {
+    const wb = XLSX.utils.book_new(), usedNames = [];
+    for (const file of mergerSelectedFiles) {
+      const buf = await file.arrayBuffer();
+      if (isPdfBuffer(buf)) {
+        const aoa = await extractPdfToAoA(buf);
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa.length ? aoa : [['Empty Sheet']]), sanitizeSheetName(file.name, usedNames));
+      } else {
+        const srcWb = XLSX.read(buf, { type: 'array' });
+        srcWb.SheetNames.forEach(name => {
+          const aoa = XLSX.utils.sheet_to_json(srcWb.Sheets[name], { header: 1, defval: '' });
+          const base = srcWb.SheetNames.length === 1 ? file.name : `${file.name.replace(/\.[^/.]+$/, "")}_${name}`;
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), sanitizeSheetName(base, usedNames));
+        });
+      }
+    }
+    XLSX.writeFile(wb, `abo3mad_Merged_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    status.style.color = 'var(--success)'; status.textContent = '✅ Merged and downloaded workbook successfully!';
+  } catch (err) {
+    status.style.color = '#ef4444'; status.textContent = '❌ Error during processing: ' + err.message;
+  } finally { btn.disabled = false; }
+}
+
+// ==========================================
+// 5. GERMAN ADDRESS CLEANER ENGINE
+// ==========================================
+const FOREIGN_COUNTRIES_REGEX = /\b(?:germany|germania|almanya|njemačka|duitsland|alemania|германия|ألمانيا|deutschlan|deutsch)\b|德国/gi;
+const NON_GERMAN_SCRIPT_SEGMENT_REGEX = /[\u0400-\u04FF\u0600-\u06FF\u0370-\u03FF\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF\u0E00-\u0E7F]/;
+const SECTION_HEADER_REGEX = /^(?:abholort|zielort)$/i;
+const CITY_NORMALIZATION_MAP = new Map([
+  ["dusseldorf", "Düsseldorf"], ["düßeldorf", "Düsseldorf"], ["düsseldorf", "Düsseldorf"],
+  ["essen", "Essen"], ["essenv", "Essen"], ["έσσεν", "Essen"], ["ессен", "Essen"],
+  ["köln", "Köln"], ["cologne", "Köln"], ["bochum", "Bochum"], ["dortmund", "Dortmund"],
+  ["duisburg", "Duisburg"], ["wuppertal", "Wuppertal"], ["gelsenkirchen", "Gelsenkirchen"],
+  ["oberhausen", "Oberhausen"], ["mülheim an der ruhr", "Mülheim an der Ruhr"],
+  ["muelheim an der ruhr", "Mülheim an der Ruhr"], ["bottrop", "Bottrop"],
+  ["recklinghausen", "Recklinghausen"], ["remscheid", "Remscheid"], ["solingen", "Solingen"],
+  ["herne", "Herne"], ["neuss", "Neuss"], ["mönchengladbach", "Mönchengladbach"],
+  ["moenchengladbach", "Mönchengladbach"], ["gladbeck", "Gladbeck"], ["marl", "Marl"],
+  ["herten", "Herten"], ["castrop-rauxel", "Castrop-Rauxel"], ["lünen", "Lünen"],
+  ["luenen", "Lünen"], ["hattingen", "Hattingen"], ["velbert", "Velbert"],
+  ["ratingen", "Ratingen"], ["dorsten", "Dorsten"], ["wesel", "Wesel"], ["voerde", "Voerde"],
+  ["dinslaken", "Dinslaken"], ["kamp-lintfort", "Kamp-Lintfort"], ["rheinberg", "Rheinberg"],
+  ["moers", "Moers"], ["krefeld", "Krefeld"], ["meerbusch", "Meerbusch"],
+  ["dormagen", "Dormagen"], ["monheim am rhein", "Monheim am Rhein"], ["langenfeld", "Langenfeld"],
+  ["hilden", "Hilden"], ["haan", "Haan"], ["schwelm", "Schwelm"], ["herdecke", "Herdecke"],
+  ["witten", "Witten"], ["sprockhövel", "Sprockhövel"], ["hagen", "Hagen"], ["unna", "Unna"],
+  ["holzwickede", "Holzwickede"], ["bönen", "Bönen"], ["datteln", "Datteln"],
+  ["oer-erkenschwick", "Oer-Erkenschwick"], ["haltern am see", "Haltern am See"],
+  ["schermbeck", "Schermbeck"], ["hamminkeln", "Hamminkeln"], ["brühl", "Brühl"],
+  ["hürth", "Hürth"], ["kamen", "Kamen"], ["bergkamen", "Bergkamen"],
+  ["heiligenhaus", "Heiligenhaus"], ["stockum", "Stockum"], ["أوبيرهاوزين", "Oberhausen"],
+  ["إيسن", "Essen"], ["دوسلدورف", "Düsseldorf"], ["كولونيا", "Köln"], ["دورتموند", "Dortmund"],
+  ["بوخوم", "Bochum"], ["دويسبورغ", "Duisburg"], ["فوبرتال", "Wuppertal"], ["غيلسنكيرشن", "Gelsenkirchen"]
+]);
+const SUFFIX_CLEANUP_REGEX = /(?:-Stadtbezirke?\s*(?:[IVXLCDM]+|\d+)|-Innenstadt-(?:Nord|Süd|Ost|West)|-(?:Nord|Süd|Südwest|Ost|West|Mitte|Brackel|Eigen|Brambauer|Hetterscheidt|Wattenscheid|Brauck|Meiderich\/Beeck|Walsum|Hamborn|Linderhausen|Barmen|Oberbarmen|Elberfeld|Elberfeld-West|Wanne-Eickel|Lütgendortmund|Hörde|Oppum|Büderich|Kierberg|Welper|Oberbredenscheid|Ronsdorf|Disteln|Bladenhorst|Fuhlenbrock|Westerholt|Alpsray|Ickern|Porz|Lindenthal|Rodenkirchen|Borbeck|Brassert|Rüdinghausen|Scharnhorst|Eggerscheidt|Deuten|Hervest|Marienthal|Castrop|Westerbönen)|\s+(?:Ost|West|Nord|Süd|Südwest|Mitte|Hochlar)|\s*\((?:Rheinland|Niederrhein)\)|(?<=\bEssen)V\b)/gi;
+const STANDALONE_DISTRICT_SEGMENT_REGEX = /^(?:Stadtbezirke?\s*(?:[IVXLCDM]+|\d+)|Innenstadt-(?:Nord|Süd|Ost|West)|Stadtmitte|Innenstadt)$/i;
+const CLEANER_SAMPLE = [
+  "Abholort",
+  "Rausinger Str. 108, 59439 Holzwickede, Deutschland",
+  "Am Gottesacker 64, 44143 Dortmund-Brackel, Deutschland",
+  "Wittener Str. 131, 44149 Dortmund-Innenstadt-West, Deutschland",
+  "Edisonstraße 5, 59199 Bönen-Westerbönen, 德国",
+  "Terminal Ring sn, 40474 Dusseldorf, Deutschland",
+  "46045 أوبيرهاوزين، ألمانيا",
+  "Kiek Ut 28, 45359  EssenV, Deutschland",
+  "Hexentaufe 12, 45134 Έσσεν, Deutschland"
+].join("\n");
+
+function normalizeCityToken(rawCityPart) {
+  const cleaned = rawCityPart.replace(SUFFIX_CLEANUP_REGEX, "").replace(/\s+/g, " ").trim();
+  if (!cleaned) return "";
+  const lower = cleaned.toLowerCase();
+  if (CITY_NORMALIZATION_MAP.has(lower)) return CITY_NORMALIZATION_MAP.get(lower);
+  const firstLower = cleaned.split(/\s+/)[0]?.toLowerCase();
+  return (firstLower && CITY_NORMALIZATION_MAP.get(firstLower)) || cleaned;
+}
+function sanitizeAddressPart(part) {
+  let cleanedPart = part.trim();
+  if (!cleanedPart) return "";
+  const plzMatch = cleanedPart.match(/^(\d{5})\s+(.+)$/);
+  if (plzMatch) {
+    const mapped = normalizeCityToken(plzMatch[2].trim());
+    if (mapped && !NON_GERMAN_SCRIPT_SEGMENT_REGEX.test(mapped)) return `${plzMatch[1]} ${mapped}`.trim();
+    const latin = plzMatch[2].replace(NON_GERMAN_SCRIPT_SEGMENT_REGEX, " ").replace(/[^A-Za-zÄÖÜäöüß\s\-]/g, " ").replace(/\s+/g, " ").trim();
+    return latin ? `${plzMatch[1]} ${normalizeCityToken(latin)}` : plzMatch[1];
+  }
+  if (NON_GERMAN_SCRIPT_SEGMENT_REGEX.test(cleanedPart)) {
+    const mapped = CITY_NORMALIZATION_MAP.get(cleanedPart.toLowerCase());
+    if (mapped) return mapped;
+    return cleanedPart.split(/[\s\/|]+/).map(t => t.replace(/^[^A-Za-z0-9ÄÖÜäöüß]+|[^A-Za-z0-9ÄÖÜäöüß.\-]+$/g, "")).filter(t => t && !NON_GERMAN_SCRIPT_SEGMENT_REGEX.test(t)).join(" ").trim();
+  }
+  return cleanedPart.split(/\s+/).map(t => t.replace(/^[^A-Za-z0-9ÄÖÜäöüß]+|[^A-Za-z0-9ÄÖÜäöüß.\-\/]+$/g, "")).filter(t => /^(?:\d+[A-Za-zÄÖÜäöüß\-]*|[A-Za-zÄÖÜäöüß]{2,}[A-Za-zÄÖÜäöüß.\-\/]*)$/.test(t)).join(" ").trim();
+}
+function cleanSingleAddressLine(rawLine, options) {
+  let line = rawLine.trim();
+  if (!line) return "";
+  if (options.normalizeCountries) line = line.replace(FOREIGN_COUNTRIES_REGEX, "");
+  line = line.replace(SUFFIX_CLEANUP_REGEX, "");
+  const parts = line.split(",").map(p => sanitizeAddressPart(p.replace(/\s+/g, " "))).filter(p => p && !/^deutschland$/i.test(p) && !STANDALONE_DISTRICT_SEGMENT_REGEX.test(p));
+  const normalized = parts.map(p => {
+    const m = p.match(/^(\d{5})\s+(.+)$/);
+    if (m) return `${m[1]} ${normalizeCityToken(m[2])}`.trim();
+    return normalizeCityToken(p);
+  });
+  let cleanedLine = normalized.join(", ").replace(/\s{2,}/g, " ").trim();
+  if (SECTION_HEADER_REGEX.test(cleanedLine)) return cleanedLine;
+  if (options.normalizeCountries) {
+    cleanedLine = cleanedLine.replace(/(?:,\s*Deutschland)+$/gi, "").replace(/\s+Deutschland$/gi, "").replace(/,\s*$/, "").trim();
+    if (cleanedLine) cleanedLine = `${cleanedLine}, Deutschland`;
+  }
+  return cleanedLine;
+}
+function showCleanerAlert(msg) { const el = document.getElementById('cleanerAlert'); el.textContent = msg; el.style.display = 'block'; }
+function runAddressCleaning(notify = false) {
+  const rawText = document.getElementById('cleanerInput').value;
+  const options = {
+    removeDuplicates: document.getElementById('cleanerRemoveDuplicates').checked,
+    keepEmptyLines: document.getElementById('cleanerKeepEmptyLines').checked,
+    normalizeCountries: document.getElementById('cleanerNormalizeCountries').checked
+  };
+  const lines = rawText.split(/\r?\n/), output = [], seen = new Set();
+  let total = 0, modified = 0, dupes = 0;
+  for (const rawLine of lines) {
+    if (!rawLine.trim()) {
+      if (options.keepEmptyLines) { total++; output.push(""); }
+      continue;
+    }
+    total++;
+    const cleaned = cleanSingleAddressLine(rawLine, options);
+    if (cleaned !== rawLine.trim()) modified++;
+    if (options.removeDuplicates) {
+      const key = cleaned.toLowerCase();
+      if (seen.has(key)) { dupes++; continue; }
+      seen.add(key);
+    }
+    output.push(cleaned);
+  }
+  document.getElementById('cleanerOutput').value = output.join("\n");
+  document.getElementById('cleanerTotalLines').textContent = total;
+  document.getElementById('cleanerModifiedLines').textContent = modified;
+  document.getElementById('cleanerDuplicatesRemoved').textContent = dupes;
+  if (notify) showCleanerAlert('تم تحديث وتنظيف قائمة العناوين.');
+}
+function loadCleanerSample() { document.getElementById('cleanerInput').value = CLEANER_SAMPLE; runAddressCleaning(true); }
+function clearCleanerAll() { document.getElementById('cleanerInput').value = ""; runAddressCleaning(); }
+function copyCleanerOutput() {
+  const out = document.getElementById('cleanerOutput');
+  if (!out.value.trim()) return showCleanerAlert('لا توجد نتيجة منظفة لنسخها.');
+  navigator.clipboard.writeText(out.value).then(() => {
+    const btn = document.getElementById('cleanerCopyBtn'), orig = btn.innerText;
+    btn.innerText = "✓ تم النسخ"; setTimeout(() => btn.innerText = orig, 1800);
+  });
+}
+function downloadCleanerTxt() {
+  const text = document.getElementById('cleanerOutput').value;
+  if (!text.trim()) return showCleanerAlert('لا توجد بيانات لتنزيلها.');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+  a.download = `cleaned-german-addresses-${new Date().toISOString().slice(0, 10)}.txt`; a.click();
+}
+
+// Initialize demos
+loadAuditDemo();
+runAddressCleaning();
+
+// ==========================================
+// 6. COORDINATES 6DP TRUNCATOR ENGINE
+// ==========================================
+const DEFAULT_COORDINATES = `51.42876234810555 7.043614545168029
+51.428541600943305 7.042648949967296
+51.428722212337206 7.04379157095483
+51.428447950309845 7.043255129176645
+51.42817034194716 7.043276586847773
+51.42787266363611 7.043378510785627
+51.42772549611429 7.0431344298278935
+51.428989783460295 7.044679382226275
+51.42905667599626 7.044368245979378
+51.42919046077434 7.04504416265367
+51.429049986747046 7.043585040944087
+51.428969715680424 7.043011048212745
+51.42903995287143 7.044368245979378
+51.42912356843426 7.045269468211767
+51.42935769119609 7.04504416265367
+51.42921052845727 7.044507720848676
+51.42887941056188 7.045183637522968
+51.428544945605246 7.043949821371483
+51.42861518344923 7.04415366925738
+51.428641940694725 7.0446257380457755
+51.42878910526486 7.045516231442065
+51.4288693766488 7.045966842558259
+51.428922890834095 7.0441000250698265
+51.42909346685694 7.043965914618578
+51.42901654049411 7.043536761174584
+51.42871217839726 7.0442931441196235
+51.42869879979704 7.044518449677721
+51.42865866397287 7.044781306162169
+51.428832585623006 7.0459614781331545
+51.42893292473541 7.0452050951881136
+51.428631906737145 7.043794253240981
+51.42847136299148 7.042699911969111
+51.4283710228655 7.042597988026162
+51.42839778025399 7.043188074011655
+51.427658601634775 7.043134429831156
+51.42844460564612 7.041492917907875
+51.42839778025399 7.041771867646471`;
+
+function truncateDecimalToken(rawToken, minVal, maxVal) {
+  if (!rawToken) return null;
+  const cleaned = rawToken.trim().replace(/^["']+|["']+$/g, '');
+  if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(cleaned)) return null;
+  const numericVal = Number(cleaned);
+  if (!Number.isFinite(numericVal) || numericVal < minVal || numericVal > maxVal) return null;
+  let sign = '', body = cleaned;
+  if (body.startsWith('+') || body.startsWith('-')) {
+    if (body.startsWith('-')) sign = '-';
+    body = body.slice(1);
+  }
+  if (body.startsWith('.')) body = '0' + body;
+  const parts = body.split('.');
+  const intPart = parts[0] || '0';
+  const fracPart = parts[1] || '';
+  const truncatedFrac = fracPart.slice(0, 6).padEnd(6, '0');
+  const normalizedSign = sign === '-' && Number(`${intPart}.${truncatedFrac}`) === 0 ? '' : sign;
+  return `${normalizedSign}${intPart}.${truncatedFrac}`;
+}
+
+function parseAndTruncateCoordLine(line) {
+  const tokens = line.trim().split(/[\s,،;]+/).filter(Boolean);
+  if (tokens.length !== 2) return { ok: false, reason: 'يجب أن يحتوي السطر على قيمتين فقط (خط العرض ثم خط الطول)' };
+  const latTrunc = truncateDecimalToken(tokens[0], -90, 90);
+  if (!latTrunc) return { ok: false, reason: `خط عرض غير صالح: "${tokens[0]}"` };
+  const lngTrunc = truncateDecimalToken(tokens[1], -180, 180);
+  if (!lngTrunc) return { ok: false, reason: `خط طول غير صالح: "${tokens[1]}"` };
+  return { ok: true, formatted: `${latTrunc} ${lngTrunc}` };
+}
+
+function processCoordinates() {
+  const rawText = document.getElementById('coordInput').value;
+  const lines = rawText.split(/\r?\n/);
+  const validResults = [], invalidItems = [];
+  lines.forEach((line, idx) => {
+    if (line.trim() === '') return;
+    const res = parseAndTruncateCoordLine(line);
+    if (res.ok) validResults.push(res.formatted);
+    else invalidItems.push({ lineNumber: idx + 1, content: line.trim(), reason: res.reason });
+  });
+  document.getElementById('coordOutput').value = validResults.join('\n');
+  document.getElementById('coordStatProcessed').textContent = String(validResults.length);
+  document.getElementById('coordStatInvalid').textContent = String(invalidItems.length);
+  const invSec = document.getElementById('coordInvalidSection');
+  const invList = document.getElementById('coordInvalidList');
+  if (invalidItems.length > 0) {
+    invSec.style.display = 'block';
+    invList.innerHTML = invalidItems.map(item => `<li>السطر ${item.lineNumber}: <strong>${escapeHtml(item.content)}</strong> — ${escapeHtml(item.reason)}</li>`).join('');
+  } else {
+    invSec.style.display = 'none';
+    invList.innerHTML = '';
+  }
+}
+
+function resetCoordsDefault() { document.getElementById('coordInput').value = DEFAULT_COORDINATES; processCoordinates(); }
+function clearCoordsInput() { document.getElementById('coordInput').value = ''; processCoordinates(); }
+function copyCoordsOutput() {
+  const out = document.getElementById('coordOutput');
+  if (!out.value) return;
+  navigator.clipboard.writeText(out.value).then(() => {
+    const btn = document.getElementById('coordCopyBtn'), orig = btn.textContent;
+    btn.textContent = '✓ تم النسخ'; setTimeout(() => btn.textContent = orig, 1800);
+  });
+}
+function downloadCoordsTxt() {
+  const text = document.getElementById('coordOutput').value;
+  if (!text) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text + '\n'], { type: 'text/plain;charset=utf-8' }));
+  a.download = 'coordinates_6dp.txt'; a.click();
+}
+
+// ==========================================
+// 7. DRIVER FILES RENAMER ENGINE
+// ==========================================
+const renamerState = { rawFiles: [], processed: [], isDemoMode: false };
+
+async function extractPdfFirstLine(bytes) {
+  if (!window.pdfjsLib || !bytes) return '';
+  try {
+    const task = (async () => {
+      const loadingTask = pdfjsLib.getDocument({ data: bytes.slice(0), disableAutoFetch: true, disableStream: true });
+      const pdf = await loadingTask.promise;
+      const page = await pdf.getPage(1);
+      const content = await page.getTextContent();
+      return content.items.map(i => i.str).join(' ').trim();
+    })();
+    const timeout = new Promise(res => setTimeout(() => res(''), 1800));
+    return await Promise.race([task, timeout]);
+  } catch (err) { return ''; }
+}
+
+function fallbackReverseStem(stem) {
+  const parts = stem.split('_').filter(Boolean);
+  if (parts.length <= 1) return stem;
+  if (parts.length === 2) return `${parts[1]}_${parts[0]}`;
+  return `${parts[parts.length - 1]}_${parts.slice(0, -1).join('_')}`;
+}
+
+function setRenamerProgress(show, pct = 0, label = '') {
+  const wrap = document.getElementById('renamerProgressWrap');
+  const bar = document.getElementById('renamerProgressBar');
+  const txt = document.getElementById('renamerProgressText');
+  wrap.style.display = show ? 'block' : 'none';
+  bar.style.width = `${pct}%`;
+  txt.textContent = label;
+}
+
+async function processRenamerFiles() {
+  if (!renamerState.rawFiles.length) return;
+  document.getElementById('renamerReprocessBtn').disabled = false;
+  let prefixRegex = null;
+  const patternVal = document.getElementById('renamerPrefixPattern').value.trim();
+  if (patternVal) {
+    try { prefixRegex = new RegExp(patternVal); } catch (e) { return; }
+  }
+  const reverse = document.getElementById('renamerReverseToggle').checked;
+  const readPdf = document.getElementById('renamerReadPdfToggle').checked;
+  const seen = {}, processed = [];
+  setRenamerProgress(true, 10, 'جاري قراءة ومعالجة الملفات...');
+  const resolved = await Promise.all(renamerState.rawFiles.map(async (item) => {
+    const base = item.originalName.split('/').pop();
+    const stripped = prefixRegex ? base.replace(prefixRegex, '') : base;
+    const dotIdx = stripped.lastIndexOf('.');
+    const rawStem = dotIdx > -1 ? stripped.slice(0, dotIdx) : stripped;
+    const ext = dotIdx > -1 ? stripped.slice(dotIdx) : '.pdf';
+    let finalStem = rawStem, sourceTag = 'من اسم الملف';
+    if (reverse) {
+      let matchedFromPdf = false;
+      const partsCount = rawStem.split('_').filter(Boolean).length;
+      if (readPdf && (item.isDemo || partsCount > 2)) {
+        const pdfText = item.isDemo ? (item.demoFirstLine || '') : await extractPdfFirstLine(item.bytes);
+        const m = pdfText.match(/^(.+?),\s*(.+?)\s+Personalnummer:/);
+        if (m) {
+          finalStem = `${m[2].trim().replace(/\s+/g, '_')}_${m[1].trim().replace(/\s+/g, '_')}`;
+          sourceTag = 'من داخل PDF';
+          matchedFromPdf = true;
+        }
+      }
+      if (!matchedFromPdf) finalStem = fallbackReverseStem(rawStem);
+    }
+    return { base, ext, finalStem, sourceTag, bytes: item.bytes };
+  }));
+  for (const r of resolved) {
+    const candidate = `${r.finalStem}${r.ext}`;
+    let finalName = candidate, isDupe = false;
+    if (seen[candidate]) {
+      seen[candidate] += 1;
+      finalName = `${r.finalStem}_${seen[candidate]}${r.ext}`;
+      isDupe = true;
+    } else seen[candidate] = 1;
+    processed.push({ originalName: r.base, newName: finalName, driverDisplay: r.finalStem.replace(/_/g, ' '), sourceTag: r.sourceTag, isDupe, bytes: r.bytes });
+  }
+  renamerState.processed = processed;
+  setRenamerProgress(true, 100, `تمت معالجة ${processed.length} ملفاً.`);
+  renderRenamerResults();
+  setTimeout(() => setRenamerProgress(false), 700);
+}
+
+function renderRenamerResults() {
+  const dedupe = document.getElementById('renamerDedupeToggle').checked;
+  const list = renamerState.processed;
+  const driverNames = [], seenDrivers = new Set();
+  let dupeCount = 0;
+  list.forEach(item => {
+    if (item.isDupe) dupeCount++;
+    const nameForSheet = item.isDupe && !dedupe ? `${item.driverDisplay} (${item.newName.match(/_(\d+)\.[^.]+$/)?.[1] || '2'})` : item.driverDisplay;
+    if (dedupe) {
+      if (!seenDrivers.has(item.driverDisplay)) { seenDrivers.add(item.driverDisplay); driverNames.push(item.driverDisplay); }
+    } else driverNames.push(nameForSheet);
+  });
+  document.getElementById('renamerStatTotal').textContent = list.length;
+  document.getElementById('renamerStatUnique').textContent = driverNames.length;
+  document.getElementById('renamerStatDupes').textContent = dupeCount;
+  document.getElementById('renamerNamesTextarea').value = driverNames.join('\n');
+  document.getElementById('renamerPreviewBody').innerHTML = list.map((item, idx) => {
+    const badge = item.isDupe ? '<span class="row-badge" style="background:rgba(217,119,6,0.2)">مكرر</span>' : item.sourceTag === 'من داخل PDF' ? '<span class="row-badge" style="background:rgba(16,185,129,0.2)">PDF</span>' : '<span class="row-badge">اسم الملف</span>';
+    return `<tr><td>${idx + 1}</td><td dir="ltr">${escapeHtml(item.originalName)}</td><td dir="ltr"><strong>${escapeHtml(item.newName)}</strong></td><td>${badge}</td></tr>`;
+  }).join('');
+  document.getElementById('renamerStatsSection').style.display = 'grid';
+  document.getElementById('renamerOutputSection').style.display = 'grid';
+  document.getElementById('renamerDownloadZipBtn').disabled = renamerState.isDemoMode;
+}
+
+async function handleRenamerFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length || !window.JSZip) return;
+  renamerState.isDemoMode = false;
+  const collected = [];
+  for (const file of files) {
+    if (file.name.toLowerCase().endsWith('.zip')) {
+      const zip = await JSZip.loadAsync(file);
+      const entries = Object.values(zip.files).filter(f => !f.dir && f.name.toLowerCase().endsWith('.pdf'));
+      const loaded = await Promise.all(entries.map(async entry => ({ originalName: entry.name, bytes: await entry.async('uint8array'), isDemo: false })));
+      collected.push(...loaded);
+    } else if (file.name.toLowerCase().endsWith('.pdf')) {
+      collected.push({ originalName: file.name, bytes: new Uint8Array(await file.arrayBuffer()), isDemo: false });
+    }
+  }
+  if (!collected.length) return;
+  renamerState.rawFiles = collected;
+  await processRenamerFiles();
+}
+
+document.getElementById('renamerFileInput').addEventListener('change', e => handleRenamerFiles(e.target.files));
+const renamerDropZone = document.getElementById('renamerDropZone');
+renamerDropZone.addEventListener('dragover', e => { e.preventDefault(); renamerDropZone.style.opacity = '0.75'; });
+renamerDropZone.addEventListener('dragleave', () => { renamerDropZone.style.opacity = '1'; });
+renamerDropZone.addEventListener('drop', e => { e.preventDefault(); renamerDropZone.style.opacity = '1'; if (e.dataTransfer.files.length) handleRenamerFiles(e.dataTransfer.files); });
+
+function copyRenamerList() {
+  const text = document.getElementById('renamerNamesTextarea').value;
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('renamerCopyBtn'), orig = btn.textContent;
+    btn.textContent = '✓ تم النسخ'; setTimeout(() => btn.textContent = orig, 1800);
+  });
+}
+
+async function downloadRenamerZip() {
+  if (!renamerState.processed.length || renamerState.isDemoMode || !window.JSZip) return;
+  const outZip = new JSZip();
+  renamerState.processed.forEach(item => outZip.file(item.newName, item.bytes));
+  const blob = await outZip.generateAsync({ type: 'blob' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'drivers_files_renamed.zip'; a.click();
+}
+
+async function loadRenamerDemo() {
+  renamerState.isDemoMode = true;
+  renamerState.rawFiles = [
+    { originalName: 'Stunden-Einzelnachweis_2026_November_36_AL_Nawawi_Kusay.pdf', isDemo: true, demoFirstLine: 'AL Nawawi, Kusay Personalnummer: 36' },
+    { originalName: 'Stunden-Einzelnachweis_2026_November_57_Sanda_Mohamad_Bahaa.pdf', isDemo: true, demoFirstLine: 'Sanda, Mohamad Bahaa Personalnummer: 57' },
+    { originalName: 'Stunden-Einzelnachweis_2026_November_73_Abou_Khadijeh_Omar.pdf', isDemo: true, demoFirstLine: 'Abou Khadijeh, Omar Personalnummer: 73' },
+    { originalName: 'Stunden-Einzelnachweis_2026_November_67_Abou_Khadijeh_Omar.pdf', isDemo: true, demoFirstLine: 'Abou Khadijeh, Omar Personalnummer: 67' },
+    { originalName: 'Stunden-Einzelnachweis_2026_November_69_Mohammad_Samir.pdf', isDemo: true, demoFirstLine: 'Im aktuellen Monat liegen keine Stundennachweise vor' }
+  ];
+  await processRenamerFiles();
+}
+
+resetCoordsDefault();
+loadRenamerDemo();
+
+</script>
+</body>
+</html>
