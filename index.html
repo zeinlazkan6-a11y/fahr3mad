@@ -1069,15 +1069,15 @@ Schnabelstraße 8, 45134 Essen, Deutschland</textarea>
   </section>
 
   <!-- 5. GERMAN ADDRESS CLEANER PANEL -->
-  <section id="panel-cleaner" class="tool-panel" dir="rtl">
+  <section id="panel-cleaner" class="tool-panel">
     <div class="panel-head">
       <div>
-        <h2>منظف وتوحيد العناوين الألمانية — German Address Cleaner</h2>
-        <p>حذف لواحق الأحياء والاتجاهات والمناطق الفرعية، وتوحيد أسماء المدن، وضمان أن ينتهي كل سطر عنوان بـ <span dir="ltr">, Deutschland</span> دائماً.</p>
+        <h2>German Address Cleaner &amp; Normalizer</h2>
+        <p>Removes district, direction, and sub-area suffixes, normalizes city names, and ensures every address line ends with <span>, Deutschland</span>.</p>
       </div>
       <div class="actions-bar" style="margin-top:0;">
-        <button type="button" class="btn" onclick="loadCleanerSample()">📥 تحميل بيانات تجريبية</button>
-        <button type="button" class="btn btn-danger" onclick="clearCleanerAll()">🗑️ مسح الكل</button>
+        <button type="button" class="btn" onclick="loadCleanerSample()">📥 Load Sample Data</button>
+        <button type="button" class="btn btn-danger" onclick="clearCleanerAll()">🗑️ Clear All</button>
       </div>
     </div>
 
@@ -1086,15 +1086,15 @@ Schnabelstraße 8, 45134 Essen, Deutschland</textarea>
     <div class="stats-grid">
       <div class="stat-card" style="cursor:default;">
         <div class="num" id="cleanerTotalLines">0</div>
-        <div class="lbl">إجمالي الأسطر</div>
+        <div class="lbl">Total Lines</div>
       </div>
       <div class="stat-card" style="cursor:default;">
         <div class="num" id="cleanerModifiedLines" style="color:var(--primary)">0</div>
-        <div class="lbl">الأسطر المعدّلة</div>
+        <div class="lbl">Modified Lines</div>
       </div>
       <div class="stat-card" style="cursor:default;">
         <div class="num" id="cleanerDuplicatesRemoved" style="color:var(--success)">0</div>
-        <div class="lbl">المكررات المحذوفة</div>
+        <div class="lbl">Duplicates Removed</div>
       </div>
     </div>
 
@@ -1102,35 +1102,35 @@ Schnabelstraße 8, 45134 Essen, Deutschland</textarea>
       <div class="cleaner-checks">
         <label>
           <input type="checkbox" id="cleanerRemoveDuplicates" onchange="runAddressCleaning()">
-          <span>إزالة الأسطر المكررة</span>
+          <span>Remove duplicate lines</span>
         </label>
         <label>
           <input type="checkbox" id="cleanerKeepEmptyLines" checked onchange="runAddressCleaning()">
-          <span>الإبقاء على الأسطر الفارغة</span>
+          <span>Keep empty lines</span>
         </label>
         <label>
           <input type="checkbox" id="cleanerNormalizeCountries" checked onchange="runAddressCleaning()">
-          <span>توحيد أسماء المدن وإنهاء كل عنوان بـ <span dir="ltr">, Deutschland</span></span>
+          <span>Normalize city names &amp; end every address with <span>, Deutschland</span></span>
         </label>
       </div>
-      <button type="button" class="btn btn-primary" onclick="runAddressCleaning(true)">✓ تنظيف القائمة الآن</button>
+      <button type="button" class="btn btn-primary" onclick="runAddressCleaning(true)">✓ Clean List Now</button>
     </div>
 
     <div class="two-col-grid">
       <div>
         <div class="box-head">
-          <span>العناوين الأصلية (الإدخال)</span>
-          <span style="color:var(--muted);font-size:12px">عنوان واحد في كل سطر</span>
+          <span>Original Addresses (Input)</span>
+          <span style="color:var(--muted);font-size:12px">One address per line</span>
         </div>
         <textarea id="cleanerInput" class="code-area" rows="16" placeholder="Paste German addresses here, one per line..." oninput="runAddressCleaning()"></textarea>
       </div>
 
       <div>
         <div class="box-head">
-          <span>العناوين المنظفة (الإخراج)</span>
+          <span>Cleaned Addresses (Output)</span>
           <div style="display:flex;gap:8px;">
-            <button type="button" class="btn btn-success btn-sm" id="cleanerCopyBtn" onclick="copyCleanerOutput()">📋 نسخ النتيجة</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="downloadCleanerTxt()">📥 تنزيل .txt</button>
+            <button type="button" class="btn btn-success btn-sm" id="cleanerCopyBtn" onclick="copyCleanerOutput()">📋 Copy Result</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="downloadCleanerTxt()">📥 Download .txt</button>
           </div>
         </div>
         <textarea id="cleanerOutput" class="code-area output-area" rows="16" readonly placeholder="Cleaned addresses will appear here automatically..."></textarea>
@@ -1140,48 +1140,48 @@ Schnabelstraße 8, 45134 Essen, Deutschland</textarea>
 
 
   <!-- 6. COORDINATES 6DP TRUNCATOR PANEL -->
-  <section id="panel-coords" class="tool-panel" dir="rtl">
+  <section id="panel-coords" class="tool-panel">
     <div class="panel-head">
       <div>
-        <h2>أداة اقتطاع إحداثيات خط العرض والطول إلى 6 أرقام عشرية</h2>
-        <p>تقتطع خط العرض وخط الطول إلى <span class="font-mono" dir="ltr">6</span> خانات عشرية دون تقريب رياضي، مثل: <span class="font-mono" style="color:var(--success)" dir="ltr">51.428170 7.043276</span>.</p>
+        <h2>Coordinates 6DP Truncator (Latitude &amp; Longitude)</h2>
+        <p>Truncates latitude and longitude to <span class="font-mono">6</span> decimal places without mathematical rounding, e.g. <span class="font-mono" style="color:var(--success)">51.428170 7.043276</span>.</p>
       </div>
       <div class="actions-bar" style="margin-top:0;">
-        <button type="button" class="btn" onclick="resetCoordsDefault()">🔄 استعادة الـ 37 إحداثياً</button>
-        <button type="button" class="btn btn-danger" onclick="clearCoordsInput()">🗑️ تفريغ</button>
+        <button type="button" class="btn" onclick="resetCoordsDefault()">🔄 Restore 37 Default Coords</button>
+        <button type="button" class="btn btn-danger" onclick="clearCoordsInput()">🗑️ Clear</button>
       </div>
     </div>
 
     <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
       <div class="stat-card" style="cursor:default;">
         <div class="num" id="coordStatProcessed" style="color:var(--success)">0</div>
-        <div class="lbl">إجمالي الأزواج المعالجة (6DP)</div>
+        <div class="lbl">Total Processed Pairs (6DP)</div>
       </div>
       <div class="stat-card" style="cursor:default;">
         <div class="num" id="coordStatInvalid" style="color:#d97706">0</div>
-        <div class="lbl">الأسطر غير الصالحة / المتخطاة</div>
+        <div class="lbl">Invalid / Skipped Lines</div>
       </div>
       <div class="stat-card" style="cursor:default;">
         <div class="num" style="color:var(--primary);font-size:16px;" dir="ltr">lat(6) lng(6)</div>
-        <div class="lbl">بدون تقريب — مفصول بمسافة</div>
+        <div class="lbl">No Rounding — Space Separated</div>
       </div>
     </div>
 
     <div class="two-col-grid">
       <div>
         <div class="box-head">
-          <span>الإحداثيات الأصلية (الإدخال)</span>
-          <span style="color:var(--muted);font-size:12px">زوج واحد في كل سطر</span>
+          <span>Original Coordinates (Input)</span>
+          <span style="color:var(--muted);font-size:12px">One pair per line</span>
         </div>
         <textarea id="coordInput" class="code-area" rows="16" spellcheck="false" placeholder="51.42817034194716 7.043276586847773" oninput="processCoordinates()"></textarea>
       </div>
 
       <div>
         <div class="box-head">
-          <span>النتيجة المقتطعة (6 خانات عشرية)</span>
+          <span>Truncated Output (6 Decimal Places)</span>
           <div style="display:flex;gap:8px;">
-            <button type="button" class="btn btn-success btn-sm" id="coordCopyBtn" onclick="copyCoordsOutput()">📋 نسخ النتيجة</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="downloadCoordsTxt()">📥 تنزيل .txt</button>
+            <button type="button" class="btn btn-success btn-sm" id="coordCopyBtn" onclick="copyCoordsOutput()">📋 Copy Result</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="downloadCoordsTxt()">📥 Download .txt</button>
           </div>
         </div>
         <textarea id="coordOutput" class="code-area output-area" rows="16" readonly spellcheck="false" placeholder="Truncated coordinates will appear here..."></textarea>
@@ -1189,29 +1189,29 @@ Schnabelstraße 8, 45134 Essen, Deutschland</textarea>
     </div>
 
     <div id="coordInvalidSection" class="alert-box" style="margin-top:14px;border-color:#d97706;background:rgba(217,119,6,0.12);">
-      <div style="font-weight:800;margin-bottom:6px;">تنبيه: تم تخطي أسطر غير صالحة أو لا تحتوي على زوج إحداثيات رقمي صحيح:</div>
+      <div style="font-weight:800;margin-bottom:6px;">Warning: Skipped invalid lines that do not contain a valid numeric coordinate pair:</div>
       <ul id="coordInvalidList" dir="ltr" style="padding-left:18px;font-family:Consolas,monospace;font-size:12.5px;max-height:140px;overflow-y:auto;"></ul>
     </div>
   </section>
 
   <!-- 7. DRIVER FILES RENAMER PANEL -->
-  <section id="panel-renamer" class="tool-panel" dir="rtl">
+  <section id="panel-renamer" class="tool-panel">
     <div class="panel-head">
       <div>
-        <h2>أداة تجهيز وإعادة تسمية ملفات السائقين</h2>
-        <p>تحذف البادئة تلقائياً، تعكس الاسم ليبدأ بالاسم الأول ثم اللقب، وتجهز قائمة الأسماء للنسخ المباشر إلى Google Sheets مع تصدير أرشيف <span dir="ltr">.zip</span>.</p>
+        <h2>Driver Files Renamer &amp; Sheet Formatter</h2>
+        <p>Automatically strips the filename prefix, flips the name to First Name then Last Name, builds a copy-ready list for Google Sheets, and exports a renamed <span>.zip</span> archive.</p>
       </div>
       <div class="actions-bar" style="margin-top:0;">
-        <button type="button" class="btn" onclick="loadRenamerDemo()">✨ تجربة بمثال جاهز</button>
+        <button type="button" class="btn" onclick="loadRenamerDemo()">✨ Try Sample Data</button>
       </div>
     </div>
 
     <div class="two-col-grid" style="margin-bottom:16px;">
       <div style="display:flex;flex-direction:column;justify-content:space-between;">
         <label for="renamerFileInput" class="drop-zone" id="renamerDropZone" style="margin-bottom:0;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">
-          <div style="font-size:16px;font-weight:800;">📤 اسحب ملف <span dir="ltr">.zip</span> أو ملفات <span dir="ltr">.pdf</span> هنا</div>
-          <div style="font-size:12.5px;color:var(--muted);">تتم المعالجة بالكامل داخل متصفحك دون رفع ملفاتك إلى أي خادم</div>
-          <span class="btn btn-primary btn-sm" style="margin-top:6px;">📁 اختر ملفاً من جهازك</span>
+          <div style="font-size:16px;font-weight:800;">📤 Drop a <span>.zip</span> archive or <span>.pdf</span> files here</div>
+          <div style="font-size:12.5px;color:var(--muted);">All processing runs locally in your browser without uploading files to any server</div>
+          <span class="btn btn-primary btn-sm" style="margin-top:6px;">📁 Choose Files from Device</span>
         </label>
         <input id="renamerFileInput" type="file" accept=".zip,.pdf" multiple style="display:none;">
 
@@ -1222,57 +1222,57 @@ Schnabelstraße 8, 45134 Essen, Deutschland</textarea>
       </div>
 
       <div class="modal-section" style="margin-bottom:0;">
-        <h4>⚙️ إعدادات المعالجة</h4>
+        <h4>⚙️ Processing Settings</h4>
         <div class="field" style="margin-bottom:12px;">
-          <label for="renamerPrefixPattern">نمط البادئة المراد حذفها (Regex)</label>
+          <label for="renamerPrefixPattern">Prefix Pattern to Remove (Regex)</label>
           <input id="renamerPrefixPattern" type="text" value="^Stunden-Einzelnachweis_\d{4}_[A-Za-z]+_\d+_" dir="ltr">
         </div>
         <div class="cleaner-checks" style="flex-direction:column;gap:10px;margin-bottom:14px;">
-          <label><input id="renamerReverseToggle" type="checkbox" checked> <span>عكس الاسم (الأول ثم اللقب)</span></label>
-          <label><input id="renamerReadPdfToggle" type="checkbox" checked> <span>قراءة الاسم الدقيق من داخل PDF</span></label>
-          <label><input id="renamerDedupeToggle" type="checkbox" checked onchange="renderRenamerResults()"> <span>إزالة التكرار من قائمة الشيت</span></label>
+          <label><input id="renamerReverseToggle" type="checkbox" checked> <span>Reverse Name (First then Last)</span></label>
+          <label><input id="renamerReadPdfToggle" type="checkbox" checked> <span>Extract exact name from inside PDF</span></label>
+          <label><input id="renamerDedupeToggle" type="checkbox" checked onchange="renderRenamerResults()"> <span>Deduplicate Google Sheets list</span></label>
         </div>
-        <button id="renamerReprocessBtn" type="button" class="btn btn-primary" style="width:100%;" disabled onclick="processRenamerFiles()">🔄 إعادة تطبيق الإعدادات</button>
+        <button id="renamerReprocessBtn" type="button" class="btn btn-primary" style="width:100%;" disabled onclick="processRenamerFiles()">🔄 Re-apply Settings</button>
       </div>
     </div>
 
     <div id="renamerStatsSection" class="stats-grid" style="display:none;grid-template-columns:repeat(3,1fr);">
       <div class="stat-card" style="cursor:default;">
         <div class="num" id="renamerStatTotal">0</div>
-        <div class="lbl">إجمالي الملفات</div>
+        <div class="lbl">Total Files</div>
       </div>
       <div class="stat-card" style="cursor:default;">
         <div class="num" id="renamerStatUnique" style="color:var(--success)">0</div>
-        <div class="lbl">السائقون في القائمة</div>
+        <div class="lbl">Drivers in List</div>
       </div>
       <div class="stat-card" style="cursor:default;">
         <div class="num" id="renamerStatDupes" style="color:#d97706">0</div>
-        <div class="lbl">ملفات مكررة (<span dir="ltr">_2</span>)</div>
+        <div class="lbl">Duplicate Files (<span>_2</span>)</div>
       </div>
     </div>
 
     <div id="renamerOutputSection" class="two-col-grid" style="display:none;">
       <div>
         <div class="box-head">
-          <span>قائمة الأسماء لـ Google Sheets</span>
-          <button type="button" class="btn btn-success btn-sm" id="renamerCopyBtn" onclick="copyRenamerList()">📋 نسخ القائمة</button>
+          <span>Names List for Google Sheets</span>
+          <button type="button" class="btn btn-success btn-sm" id="renamerCopyBtn" onclick="copyRenamerList()">📋 Copy List</button>
         </div>
         <textarea id="renamerNamesTextarea" class="code-area output-area" rows="14" readonly></textarea>
       </div>
 
       <div>
         <div class="box-head">
-          <span>معاينة إعادة التسمية</span>
-          <button type="button" class="btn btn-primary btn-sm" id="renamerDownloadZipBtn" disabled onclick="downloadRenamerZip()">📥 تحميل الأرشيف (.zip)</button>
+          <span>Rename Preview</span>
+          <button type="button" class="btn btn-primary btn-sm" id="renamerDownloadZipBtn" disabled onclick="downloadRenamerZip()">📥 Download Archive (.zip)</button>
         </div>
         <div class="table-wrap" style="max-height:360px;margin-top:0;">
           <table>
             <thead>
               <tr>
                 <th>#</th>
-                <th>الاسم الأصلي</th>
-                <th>الاسم الجديد</th>
-                <th>المصدر</th>
+                <th>Original Name</th>
+                <th>New Name</th>
+                <th>Source</th>
               </tr>
             </thead>
             <tbody id="renamerPreviewBody"></tbody>
@@ -1924,17 +1924,17 @@ function exportAuditExcel() {
 }
 function loadAuditDemo() {
   parsedSchedules = parseScheduleWorkbook({
-    sheetOrder: ["Assaf Almousa Alassaf", "أحمد البغدادي"],
+    sheetOrder: ["Assaf Almousa Alassaf", "Ahmed Al-Baghdadi"],
     sheets: {
       "Assaf Almousa Alassaf": [["Datum", "Von", "Bis", "Von", "Bis"], ["Do 01.10.2026", "07:35", "10:40", "11:35", "14:45"], ["Fr 09.10.2026", "17:40", "20:55", "21:50", "01:05"]],
-      "أحمد البغدادي": [["Datum", "Von", "Bis", "Von", "Bis"], ["Do 01.10.2026", "08:00", "12:00", "14:00", "18:00"]]
+      "Ahmed Al-Baghdadi": [["Datum", "Von", "Bis", "Von", "Bis"], ["Do 01.10.2026", "08:00", "12:00", "14:00", "18:00"]]
     }
   });
   tripsData = [
     ["Request", "Trip ID", "Start", "End", "Status", "Driver", "Plate", "Pickup Address", "Dropoff Address", "Price (€)", "Payment"],
     ["2026-10-01 07:40:00.000", "TR-1001", "2026-10-01 07:45:12.000", "2026-10-01 08:15:00.000", "Completed", "Assaf Almousa Alassaf", "B-TX 101", "Hauptbahnhof", "Flughafen BER", "42.50", "Card"],
     ["2026-10-01 11:40:00.000", "TR-1002", "2026-10-01 11:45:00.000", "2026-10-01 12:10:00.000", "Completed", "Assaf Almousa Alassaf", "B-TX 101", "Alexanderplatz", "Potsdamer Platz", "18.00", "Cash"],
-    ["2026-10-01 09:00:00.000", "TR-1004", "2026-10-01 09:05:00.000", "2026-10-01 09:30:00.000", "Completed", "أحمد البغدادي", "B-TX 202", "Charlottenburg", "Mitte", "22.50", "Cash"]
+    ["2026-10-01 09:00:00.000", "TR-1004", "2026-10-01 09:05:00.000", "2026-10-01 09:30:00.000", "Completed", "Ahmed Al-Baghdadi", "B-TX 202", "Charlottenburg", "Mitte", "22.50", "Cash"]
   ];
   updatePreviewDropdown(); runAudit();
 }
@@ -2305,21 +2305,21 @@ function runAddressCleaning(notify = false) {
   document.getElementById('cleanerTotalLines').textContent = total;
   document.getElementById('cleanerModifiedLines').textContent = modified;
   document.getElementById('cleanerDuplicatesRemoved').textContent = dupes;
-  if (notify) showCleanerAlert('تم تحديث وتنظيف قائمة العناوين.');
+  if (notify) showCleanerAlert('Address list cleaned and updated.');
 }
 function loadCleanerSample() { document.getElementById('cleanerInput').value = CLEANER_SAMPLE; runAddressCleaning(true); }
 function clearCleanerAll() { document.getElementById('cleanerInput').value = ""; runAddressCleaning(); }
 function copyCleanerOutput() {
   const out = document.getElementById('cleanerOutput');
-  if (!out.value.trim()) return showCleanerAlert('لا توجد نتيجة منظفة لنسخها.');
+  if (!out.value.trim()) return showCleanerAlert('No cleaned result to copy.');
   navigator.clipboard.writeText(out.value).then(() => {
     const btn = document.getElementById('cleanerCopyBtn'), orig = btn.innerText;
-    btn.innerText = "✓ تم النسخ"; setTimeout(() => btn.innerText = orig, 1800);
+    btn.innerText = "✓ Copied"; setTimeout(() => btn.innerText = orig, 1800);
   });
 }
 function downloadCleanerTxt() {
   const text = document.getElementById('cleanerOutput').value;
-  if (!text.trim()) return showCleanerAlert('لا توجد بيانات لتنزيلها.');
+  if (!text.trim()) return showCleanerAlert('No data to download.');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
   a.download = `cleaned-german-addresses-${new Date().toISOString().slice(0, 10)}.txt`; a.click();
@@ -2392,11 +2392,11 @@ function truncateDecimalToken(rawToken, minVal, maxVal) {
 
 function parseAndTruncateCoordLine(line) {
   const tokens = line.trim().split(/[\s,،;]+/).filter(Boolean);
-  if (tokens.length !== 2) return { ok: false, reason: 'يجب أن يحتوي السطر على قيمتين فقط (خط العرض ثم خط الطول)' };
+  if (tokens.length !== 2) return { ok: false, reason: 'Line must contain exactly two values (latitude then longitude)' };
   const latTrunc = truncateDecimalToken(tokens[0], -90, 90);
-  if (!latTrunc) return { ok: false, reason: `خط عرض غير صالح: "${tokens[0]}"` };
+  if (!latTrunc) return { ok: false, reason: `Invalid latitude: "${tokens[0]}"` };
   const lngTrunc = truncateDecimalToken(tokens[1], -180, 180);
-  if (!lngTrunc) return { ok: false, reason: `خط طول غير صالح: "${tokens[1]}"` };
+  if (!lngTrunc) return { ok: false, reason: `Invalid longitude: "${tokens[1]}"` };
   return { ok: true, formatted: `${latTrunc} ${lngTrunc}` };
 }
 
@@ -2417,7 +2417,7 @@ function processCoordinates() {
   const invList = document.getElementById('coordInvalidList');
   if (invalidItems.length > 0) {
     invSec.style.display = 'block';
-    invList.innerHTML = invalidItems.map(item => `<li>السطر ${item.lineNumber}: <strong>${escapeHtml(item.content)}</strong> — ${escapeHtml(item.reason)}</li>`).join('');
+    invList.innerHTML = invalidItems.map(item => `<li>Line ${item.lineNumber}: <strong>${escapeHtml(item.content)}</strong> — ${escapeHtml(item.reason)}</li>`).join('');
   } else {
     invSec.style.display = 'none';
     invList.innerHTML = '';
@@ -2431,7 +2431,7 @@ function copyCoordsOutput() {
   if (!out.value) return;
   navigator.clipboard.writeText(out.value).then(() => {
     const btn = document.getElementById('coordCopyBtn'), orig = btn.textContent;
-    btn.textContent = '✓ تم النسخ'; setTimeout(() => btn.textContent = orig, 1800);
+    btn.textContent = '✓ Copied'; setTimeout(() => btn.textContent = orig, 1800);
   });
 }
 function downloadCoordsTxt() {
@@ -2489,14 +2489,14 @@ async function processRenamerFiles() {
   const reverse = document.getElementById('renamerReverseToggle').checked;
   const readPdf = document.getElementById('renamerReadPdfToggle').checked;
   const seen = {}, processed = [];
-  setRenamerProgress(true, 10, 'جاري قراءة ومعالجة الملفات...');
+  setRenamerProgress(true, 10, 'Reading and processing files...');
   const resolved = await Promise.all(renamerState.rawFiles.map(async (item) => {
     const base = item.originalName.split('/').pop();
     const stripped = prefixRegex ? base.replace(prefixRegex, '') : base;
     const dotIdx = stripped.lastIndexOf('.');
     const rawStem = dotIdx > -1 ? stripped.slice(0, dotIdx) : stripped;
     const ext = dotIdx > -1 ? stripped.slice(dotIdx) : '.pdf';
-    let finalStem = rawStem, sourceTag = 'من اسم الملف';
+    let finalStem = rawStem, sourceTag = 'From Filename';
     if (reverse) {
       let matchedFromPdf = false;
       const partsCount = rawStem.split('_').filter(Boolean).length;
@@ -2505,7 +2505,7 @@ async function processRenamerFiles() {
         const m = pdfText.match(/^(.+?),\s*(.+?)\s+Personalnummer:/);
         if (m) {
           finalStem = `${m[2].trim().replace(/\s+/g, '_')}_${m[1].trim().replace(/\s+/g, '_')}`;
-          sourceTag = 'من داخل PDF';
+          sourceTag = 'From PDF Content';
           matchedFromPdf = true;
         }
       }
@@ -2524,7 +2524,7 @@ async function processRenamerFiles() {
     processed.push({ originalName: r.base, newName: finalName, driverDisplay: r.finalStem.replace(/_/g, ' '), sourceTag: r.sourceTag, isDupe, bytes: r.bytes });
   }
   renamerState.processed = processed;
-  setRenamerProgress(true, 100, `تمت معالجة ${processed.length} ملفاً.`);
+  setRenamerProgress(true, 100, `Processed ${processed.length} file(s).`);
   renderRenamerResults();
   setTimeout(() => setRenamerProgress(false), 700);
 }
@@ -2546,7 +2546,7 @@ function renderRenamerResults() {
   document.getElementById('renamerStatDupes').textContent = dupeCount;
   document.getElementById('renamerNamesTextarea').value = driverNames.join('\n');
   document.getElementById('renamerPreviewBody').innerHTML = list.map((item, idx) => {
-    const badge = item.isDupe ? '<span class="row-badge" style="background:rgba(217,119,6,0.2)">مكرر</span>' : item.sourceTag === 'من داخل PDF' ? '<span class="row-badge" style="background:rgba(16,185,129,0.2)">PDF</span>' : '<span class="row-badge">اسم الملف</span>';
+    const badge = item.isDupe ? '<span class="row-badge" style="background:rgba(217,119,6,0.2)">Duplicate</span>' : item.sourceTag === 'From PDF Content' ? '<span class="row-badge" style="background:rgba(16,185,129,0.2)">PDF</span>' : '<span class="row-badge">Filename</span>';
     return `<tr><td>${idx + 1}</td><td dir="ltr">${escapeHtml(item.originalName)}</td><td dir="ltr"><strong>${escapeHtml(item.newName)}</strong></td><td>${badge}</td></tr>`;
   }).join('');
   document.getElementById('renamerStatsSection').style.display = 'grid';
@@ -2585,7 +2585,7 @@ function copyRenamerList() {
   if (!text) return;
   navigator.clipboard.writeText(text).then(() => {
     const btn = document.getElementById('renamerCopyBtn'), orig = btn.textContent;
-    btn.textContent = '✓ تم النسخ'; setTimeout(() => btn.textContent = orig, 1800);
+    btn.textContent = '✓ Copied'; setTimeout(() => btn.textContent = orig, 1800);
   });
 }
 
